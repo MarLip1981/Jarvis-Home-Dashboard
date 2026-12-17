@@ -2,7 +2,7 @@ name: Build HACS dashboard card
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/threejs-plan-viewer]
   workflow_dispatch:
 
 permissions:
