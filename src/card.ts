@@ -110,7 +110,7 @@ export class JarvisHomeDashboard extends LitElement {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach(material => material.dispose());
+          
         }
       });
     }
@@ -143,7 +143,7 @@ export class JarvisHomeDashboard extends LitElement {
       <div class="scene">
         <canvas aria-label="Trójwymiarowy podgląd rzutu domu"></canvas>
         <div class="sceneHud"><span class="tag">PLAN REFERENCE / 3D VIEW</span><span class="tag">ORBIT · ZOOM · PAN</span></div>
-        <div class="hint">Podgląd rzutu na płaszczyźnie 3D — bez dorabiania fikcyjnych ścian.</div>
+        <div class="hint">Model przestrzenny domu · otwarty dach · ściany, pokoje i wyposażenie w 3D.</div>
         <div class="floor"><button class=${this.selectedFloor==='parter'?'active':''} @click=${()=>this.changeFloor('parter')}>PARTER</button><button class=${this.selectedFloor==='pietro'?'active':''} @click=${()=>this.changeFloor('pietro')}>PIĘTRO</button></div>
       </div>
       <div class="section">URZĄDZENIA I ŚWIATŁA · ${this.lights.length}</div>
