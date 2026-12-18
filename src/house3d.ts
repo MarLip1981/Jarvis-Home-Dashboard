@@ -108,7 +108,7 @@ function buildUpperFloor():THREE.Group {
     {id:'pokoj-gora-prawy',name:'Pokój piętro',x:4.18,z:0,w:4.2,d:3.95,color:0xb89c73},
     {id:'lazienka-gora',name:'Łazienka',x:0,z:3.2,w:1.76,d:3.2,color:0x9d9a8b}
   ];
-  for(const r of rooms) { const f=box(g,r.x,2.72,r.z,r.w,.14,r.d,mat(r.color)); f.name=r.name; label(g,r.name,r.x+r.w/2,r.z+r.d/2); }
+  for(const r of rooms) { const f=box(g,r.x,-.12,r.z,r.w,.14,r.d,mat(r.color)); f.name=r.name; label(g,r.name,r.x+r.w/2,r.z+r.d/2); }
   // Upstairs walls match the current unfinished floor plan; no future room conversion.
   wallX(g,0,8.38,0,[[1.0,2.0]],true);
   wallZ(g,0,3.2,0,[],true); wallZ(g,0,3.95,8.38,[],true);
