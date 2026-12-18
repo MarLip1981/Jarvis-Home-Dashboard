@@ -2,6 +2,7 @@ import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { buildHouseModel } from './house3d';
 
 type HAEntity = { entity_id: string; state: string; attributes: Record<string, unknown> };
 type HomeAssistant = { states: Record<string, HAEntity>; callService: (domain: string, service: string, data: Record<string, unknown>) => Promise<void> };
@@ -23,7 +24,7 @@ export class JarvisHomeDashboard extends LitElement {
   private camera?: THREE.PerspectiveCamera;
   private controls?: OrbitControls;
   private animationFrame = 0;
-  private planMesh?: THREE.Mesh;
+  private houseGroup?: THREE.Group;
 
   static styles = css`
     :host{display:block;color:#d9edf5;font-family:Arial,sans-serif}
@@ -103,28 +104,20 @@ export class JarvisHomeDashboard extends LitElement {
 
   private loadPlan() {
     if (!this.scene) return;
-    const url = PLAN_URLS[this.selectedFloor];
-    new THREE.TextureLoader().load(url, texture => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const image = texture.image as HTMLImageElement;
-      const aspect = image.width / image.height;
-      const height = 15.8;
-      const geometry = new THREE.PlaneGeometry(height * aspect, height);
-      const material = new THREE.MeshBasicMaterial({map:texture, side:THREE.DoubleSide});
-      const next = new THREE.Mesh(geometry, material);
-      next.rotation.x = -Math.PI / 2;
-      next.position.y = 0.035;
-      if (this.planMesh) {
-        this.scene!.remove(this.planMesh);
-        this.planMesh.geometry.dispose();
-        (this.planMesh.material as THREE.Material).dispose();
-      }
-      this.planMesh = next;
-      this.scene!.add(next);
-      this.controls?.target.set(0, 0, 0);
-    }, undefined, () => {
-      console.warn('J.A.R.V.I.S.: nie udało się pobrać rzutu Planner 5D.');
-    });
+    if (this.houseGroup) {
+      this.scene.remove(this.houseGroup);
+      this.houseGroup.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+    }
+    this.houseGroup = buildHouseModel(this.selectedFloor);
+    if (this.selectedFloor === 'pietro') this.houseGroup.position.y = 2.78;
+    this.scene.add(this.houseGroup);
+    this.controls?.target.set(3.0, this.selectedFloor === 'pietro' ? 3.2 : 1.0, 3.8);
   }
 
   private changeFloor(floor: 'parter' | 'pietro') {
