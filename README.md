@@ -53,6 +53,11 @@ Wynik kompilacji: `dist/jarvis-home-dashboard.js`. Workflow GitHub Actions buduj
 - karta Lovelace instalowana jako HACS Dashboard/Plugin;
 - pobieranie rzeczywistych encji `light.*` z Home Assistant;
 - przełączanie świateł przez usługi Home Assistant;
-- wybór sekcji/pomieszczenia w interfejsie.
+- wybór sekcji/pomieszczenia w interfejsie;
+- wstępny model przestrzenny Three.js: ściany, podłogi, podział pomieszczeń, uproszczone wyposażenie, obrót, przesuwanie, zoom oraz przełączanie parter/piętro.
 
-**Model 3D domu nie jest jeszcze gotowy.** Nie zastępujemy go fikcyjnym rzutem. Geometria ma odwzorować obecny układ na podstawie rzutów Planner 5D i zdjęć, w tym właściwą orientację drzwi wejściowych, bramy i podjazdu.
+**To wersja testowa modelu 3D, nie gotowa rekonstrukcja architektoniczna.** Geometria ścian i wyposażenia jest pierwszym przybliżeniem i wymaga porównania na urządzeniu z rzutami Planner 5D oraz korekt wymiarów i położenia. Model ma odkryty dach i pozwala oglądać wnętrze z różnych stron.
+
+Rzuty i zdjęcia referencyjne są odczytywane z `MarLip1981/Jarvis/home-3d-reference` przez bezpośrednie adresy plików. Nie kopiujemy ani nie przenosimy tych materiałów do tego repozytorium. Repozytorium `MarLip1981/Jarvis` pozostaje wyłącznie źródłem referencyjnym i nie jest modyfikowane przez ten projekt.
+
+Następny etap to wspólne sprawdzenie wyglądu modelu w Home Assistant i korekta geometrii na podstawie uwag oraz planów, z zachowaniem obecnego układu (salon i pokój młodego pozostają oddzielne).

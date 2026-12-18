@@ -2,7 +2,7 @@ name: Build HACS dashboard card
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/threejs-plan-viewer]
   workflow_dispatch:
 
 permissions:
@@ -16,15 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: npm run build:card
       - name: Commit built card
         run: |
-          if [ -n "$(git status --porcelain dist)" ]; then
+          if [ -n "$(git status --porcelain --unignored dist)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add dist/
+            git add -f dist/
             git commit -m "Build HACS dashboard card"
             git push
           fi
