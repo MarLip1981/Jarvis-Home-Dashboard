@@ -61,3 +61,6 @@ Wynik kompilacji: `dist/jarvis-home-dashboard.js`. Workflow GitHub Actions buduj
 Rzuty i zdjęcia referencyjne są odczytywane z `MarLip1981/Jarvis/home-3d-reference` przez bezpośrednie adresy plików. Nie kopiujemy ani nie przenosimy tych materiałów do tego repozytorium. Repozytorium `MarLip1981/Jarvis` pozostaje wyłącznie źródłem referencyjnym i nie jest modyfikowane przez ten projekt.
 
 Następny etap to wspólne sprawdzenie wyglądu modelu w Home Assistant i korekta geometrii na podstawie uwag oraz planów, z zachowaniem obecnego układu (salon i pokój młodego pozostają oddzielne).
+
+
+Podgląd testowy 3D: wydanie robocze do weryfikacji w Home Assistant.
