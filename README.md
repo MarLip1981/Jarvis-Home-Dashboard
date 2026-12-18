@@ -54,10 +54,10 @@ Wynik kompilacji: `dist/jarvis-home-dashboard.js`. Workflow GitHub Actions buduj
 - pobieranie rzeczywistych encji `light.*` z Home Assistant;
 - przełączanie świateł przez usługi Home Assistant;
 - wybór sekcji/pomieszczenia w interfejsie;
-- interaktywny podgląd rzutów Planner 5D na płaszczyźnie Three.js: obrót, przesuwanie, zoom oraz przełączanie parter/piętro.
+- wstępny model przestrzenny Three.js: ściany, podłogi, podział pomieszczeń, uproszczone wyposażenie, obrót, przesuwanie, zoom oraz przełączanie parter/piętro.
 
-**To jeszcze nie jest gotowy model 3D domu.** Aktualny etap pokazuje oryginalny rzut jako teksturę na płaszczyźnie Three.js; nie dodaje wymyślonych ścian ani nie udaje wiernej bryły budynku.
+**To wersja testowa modelu 3D, nie gotowa rekonstrukcja architektoniczna.** Geometria ścian i wyposażenia jest pierwszym przybliżeniem i wymaga porównania na urządzeniu z rzutami Planner 5D oraz korekt wymiarów i położenia. Model ma odkryty dach i pozwala oglądać wnętrze z różnych stron.
 
 Rzuty i zdjęcia referencyjne są odczytywane z `MarLip1981/Jarvis/home-3d-reference` przez bezpośrednie adresy plików. Nie kopiujemy ani nie przenosimy tych materiałów do tego repozytorium. Repozytorium `MarLip1981/Jarvis` pozostaje wyłącznie źródłem referencyjnym i nie jest modyfikowane przez ten projekt.
 
-Następny etap to odtworzenie geometrii ścian, otworów i pomieszczeń z planów oraz zdjęć, z zachowaniem obecnego układu (salon i pokój młodego pozostają oddzielne).
+Następny etap to wspólne sprawdzenie wyglądu modelu w Home Assistant i korekta geometrii na podstawie uwag oraz planów, z zachowaniem obecnego układu (salon i pokój młodego pozostają oddzielne).
