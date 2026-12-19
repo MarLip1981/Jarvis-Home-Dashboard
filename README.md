@@ -1,41 +1,55 @@
-# J.A.R.V.I.S. Home Dashboard
+# Dom 3D – Home Assistant
 
-Niezależna karta Lovelace dla Home Assistant. Projekt jest oddzielony od firmware ESP32-CYD w repozytorium `MarLip1981/Jarvis`; tamtego repozytorium ten projekt nie modyfikuje.
+Niezależna karta Lovelace przedstawiająca dom jako otwarty model 3D. Projekt nie jest częścią firmware ESP32-CYD.
 
 ## Instalacja przez HACS
 
 1. Otwórz **HACS** w Home Assistant.
-2. Wybierz menu **⋮ → Custom repositories**.
-3. Wklej: `https://github.com/MarLip1981/Jarvis-Home-Dashboard`
-4. Wybierz kategorię **Dashboard** (w części wersji HACS wyświetlaną jako **Plugin**).
-5. Naciśnij **Add**, następnie otwórz nową pozycję w HACS i wybierz **Download**.
+2. Wybierz **Custom repositories**.
+3. Dodaj repozytorium: `https://github.com/MarLip1981/Jarvis-Home-Dashboard`
+4. Wybierz kategorię **Dashboard** (w części wersji HACS: **Plugin**).
+5. Zainstaluj lub zaktualizuj pozycję **Dom 3D Home Dashboard**.
 6. Odśwież frontend Home Assistant.
 
-Po instalacji dodaj kartę w edytorze dashboardu jako kartę ręczną:
+Typ karty Lovelace został zachowany dla zgodności z istniejącą konfiguracją:
 
 ```yaml
 type: custom:jarvis-home-dashboard
 ```
 
-Możesz ograniczyć listę świateł:
+## Konfiguracja
+
+Można ograniczyć listę świateł i przypisać dodatkowe lampy widoczne w modelu do encji Home Assistant:
 
 ```yaml
 type: custom:jarvis-home-dashboard
+title: Dom
+device_objects:
+  bedroom-lamp: light.twoja_encja_lampy_sypialni
+  living-room-lamp: light.twoja_encja_lampy_salon
 entities:
-  - light.salon
-  - light.kuchnia
-rooms:
-  - Cały dom
-  - Salon
-  - Kuchnia
-  - Hol
-  - Sypialnia
-  - Pokój młodego
-  - Ogród
-  - Wjazd
+  - light.mlody_lampka_nocna
+  - light.podworko_oswietlenie_zewnetrzne_oswietlenie
 ```
 
-Karta korzysta z obiektu Home Assistant przekazywanego przez frontend. Nie wymaga tokenu ani adresu HA w plikach projektu. Przełączanie świateł wywołuje natywne usługi HA.
+Domyślnie przypisane są:
+- `boy-bedside` → `light.mlody_lampka_nocna`
+- `yard-main` → `light.podworko_oswietlenie_zewnetrzne_oswietlenie`
+
+Pozostałe punkty świetlne można przypisać przez `device_objects`. Karta korzysta z obiektu Home Assistant przekazywanego przez frontend i wywołuje natywne usługi `light.turn_on` / `light.turn_off`.
+
+## Funkcje modelu
+
+- odkryty model domu bez dachu, z osobnymi kondygnacjami;
+- obracanie, przesuwanie i przybliżanie;
+- wybór pomieszczeń przez kliknięcie podłogi;
+- przełączanie parteru i piętra;
+- ściany zewnętrzne z teksturą cegły, podłogi drewniane i płytki;
+- okna, drzwi, wyposażenie, taras, ogród, podjazd i brama;
+- klikalne punkty świetlne powiązane z encjami HA;
+- lista encji `light.*` jako dodatkowy sposób sterowania.
+
+Geometria jest rekonstrukcją na podstawie rzutów Planner 5D i zdjęć. To szczegółowy model roboczy, który nadal wymaga wizualnego sprawdzenia w Home Assistant i ewentualnego dostrojenia wymiarów oraz wyposażenia. Obecny salon i pokój młodego pozostają oddzielnymi pomieszczeniami.
 
 ## Budowanie
 
@@ -43,24 +57,8 @@ Wymagany Node.js 20.19+ lub 22.12+.
 
 ```bash
 npm install
+npx tsc -b
 npm run build:card
 ```
 
-Wynik kompilacji: `dist/jarvis-home-dashboard.js`. Workflow GitHub Actions buduje plik po zmianach w repozytorium i publikuje go w `dist/`, skąd pobiera go HACS.
-
-## Aktualny zakres
-
-- karta Lovelace instalowana jako HACS Dashboard/Plugin;
-- pobieranie rzeczywistych encji `light.*` z Home Assistant;
-- przełączanie świateł przez usługi Home Assistant;
-- wybór sekcji/pomieszczenia w interfejsie;
-- wstępny model przestrzenny Three.js: ściany, podłogi, podział pomieszczeń, uproszczone wyposażenie, obrót, przesuwanie, zoom oraz przełączanie parter/piętro.
-
-**To wersja testowa modelu 3D, nie gotowa rekonstrukcja architektoniczna.** Geometria ścian i wyposażenia jest pierwszym przybliżeniem i wymaga porównania na urządzeniu z rzutami Planner 5D oraz korekt wymiarów i położenia. Model ma odkryty dach i pozwala oglądać wnętrze z różnych stron.
-
-Rzuty i zdjęcia referencyjne są odczytywane z `MarLip1981/Jarvis/home-3d-reference` przez bezpośrednie adresy plików. Nie kopiujemy ani nie przenosimy tych materiałów do tego repozytorium. Repozytorium `MarLip1981/Jarvis` pozostaje wyłącznie źródłem referencyjnym i nie jest modyfikowane przez ten projekt.
-
-Następny etap to wspólne sprawdzenie wyglądu modelu w Home Assistant i korekta geometrii na podstawie uwag oraz planów, z zachowaniem obecnego układu (salon i pokój młodego pozostają oddzielne).
-
-
-Podgląd testowy 3D: wydanie robocze do weryfikacji w Home Assistant.
+Wynik: `jarvis-home-dashboard.js` w katalogu głównym repozytorium oraz kopia w `dist/`. GitHub Actions wykonuje kontrolę TypeScript i buduje plik po zmianach.
