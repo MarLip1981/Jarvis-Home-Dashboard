@@ -2,7 +2,7 @@ name: Build dashboard card
 
 on:
   push:
-    branches: [main, work/threejs-plan-viewer, fix/lazy-load-3d-runtime]
+    branches: [main, work/threejs-plan-viewer, fix/lazy-load-3d-runtime, feature/house-model-detail]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npx tsc -b
       - run: npm run build:card
       - name: Prepare HACS root asset
         run: cp dist/jarvis-home-dashboard.js ./jarvis-home-dashboard.js

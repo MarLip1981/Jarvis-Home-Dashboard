@@ -5,7 +5,11 @@ import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/cont
 
 type HAEntity = { entity_id: string; state: string; attributes: Record<string, unknown> };
 type HomeAssistant = { states: Record<string, HAEntity>; callService: (domain: string, service: string, data: Record<string, unknown>) => Promise<void> };
-type CardConfig = { title?: string; rooms?: string[]; entities?: string[]; room_entities?: Record<string, string[]> };
+type CardConfig = { title?: string; rooms?: string[]; entities?: string[]; room_entities?: Record<string, string[]>; device_objects?: Record<string,string> };
+const DEFAULT_DEVICE_ENTITIES: Record<string,string> = {
+  'boy-bedside':'light.mlody_lampka_nocna',
+  'yard-main':'light.podworko_oswietlenie_zewnetrzne_oswietlenie'
+};
 type FloorKey = 'parter' | 'pietro';
 
 const ROOM_NAMES: Record<string,string> = {
@@ -150,6 +154,14 @@ export class JarvisHomeDashboard extends LitElement {
     const rect=canvas.getBoundingClientRect();
     const pointer=new this.three.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
     this.raycaster.setFromCamera(pointer,this.camera);
+    const hits=this.raycaster.intersectObjects(this.houseGroup.children,true);
+    const deviceHit=hits.find(hit=>Boolean(hit.object.userData.deviceKey));
+    if(deviceHit){
+      const key=String(deviceHit.object.userData.deviceKey);
+      const entityId=this.config.device_objects?.[key]??DEFAULT_DEVICE_ENTITIES[key];
+      const entity=entityId?this.hass?.states[entityId]:undefined;
+      if(entity){void this.toggle(entity);return;}
+    }
     const floors:THREE.Object3D[]=[];
     this.houseGroup.traverse(o=>{if(o.userData.roomId)floors.push(o);});
     const hit=this.raycaster.intersectObjects(floors,false)[0];
