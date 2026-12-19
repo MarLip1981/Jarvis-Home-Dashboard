@@ -18,9 +18,11 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build:card
+      - name: Prepare HACS root asset
+        run: cp dist/jarvis-home-dashboard.js ./jarvis-home-dashboard.js
       - name: Commit built card
         run: |
-          git add -f dist/
+          git add -f dist/ jarvis-home-dashboard.js
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
