@@ -152,11 +152,11 @@ function makeFloor(g:THREE.Group,r:RoomSpec,materials:ReturnType<typeof makeMate
   const floor=box(g,r.x,-.12,r.z,r.w,.14,r.d,m,r.name);floor.userData.roomId=r.id;floor.name=r.name;
   label(g,r.name.toUpperCase(),r.x+r.w/2,r.z+r.d/2);
 }
-function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof makeMaterials>) {
+function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof makeMaterials>,deviceKey:string) {
   cylinder(g,x,.02,z,.18,.04,materials.dark);
   cylinder(g,x,.06,z,.09,.16,materials.trim);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.10,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
-  bulb.position.set(x,.28,z);g.add(bulb);
+  bulb.position.set(x,.28,z);bulb.userData.deviceKey=deviceKey;bulb.name=deviceKey;g.add(bulb);
 }
 function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   // Taras w górnej lewej części rzutu.
@@ -239,7 +239,11 @@ function buildGroundFloor():THREE.Group {
   box(g,7.75,.25,5.0,.48,.68,1.6,m.wood,'Komoda');
   box(g,5.05,1.2,4.1,2.8,.95,.04,m.trim,'Ekran projektora');
   box(g,5.1,.25,6.65,.42,.45,.42,m.wood,'Szafka nocna');
-  addLighting(g,5.3,6.9,m);
+  addLighting(g,5.3,6.9,m,'bedroom-lamp');
+  addLighting(g,5.95,3.05,m,'boy-bedside');
+  addLighting(g,2.9,2.1,m,'living-room-lamp');
+  const yardBulb=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
+  yardBulb.position.set(5.52,2.05,9.25);yardBulb.userData.deviceKey='yard-main';yardBulb.name='yard-main';g.add(yardBulb);
   // Łazienka: wanna, umywalka, WC i prysznic.
   box(g,.18,.12,4.25,1.35,.48,1.15,m.trim,'Wanna');
   box(g,.35,.62,4.35,1.0,.08,.95,m.glass);
