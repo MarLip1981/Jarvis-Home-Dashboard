@@ -1,129 +1,272 @@
 import * as THREE from 'three';
 
 type FloorKey = 'parter' | 'pietro';
-type RoomSpec = { id:string; name:string; x:number; z:number; w:number; d:number; color:number };
+type RoomSpec = { id:string; name:string; x:number; z:number; w:number; d:number; color:number; kind?:'wood'|'tile'|'stone' };
 
-const WALL_H = 2.65, WALL_T = 0.13;
-const mat = (color:number, roughness=0.82) => new THREE.MeshStandardMaterial({color, roughness});
-const wallMat = mat(0xe4e9e8), outerMat = mat(0x9b624b), trimMat = mat(0x55cde4,0.42);
-const floorMats = [mat(0x9a7656),mat(0x76513d),mat(0xb8a17d),mat(0x777b7b)];
+const WALL_H = 2.65;
+const WALL_T = 0.14;
+const C = {
+  plaster: 0xe9e8e2, brick: 0x9a5844, wood: 0x79553b, oak: 0xb48a5c,
+  trim: 0xf0eee7, glass: 0x9fc8d0, dark: 0x34383a, metal: 0x565c5c,
+  fabric: 0x9b9b8c, green: 0x456b56, tile: 0xb7b5aa
+};
 
-function box(g:THREE.Group, x:number,y:number,z:number,w:number,h:number,d:number, material:THREE.Material, name='') {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-  mesh.position.set(x+w/2,y+h/2,z+d/2);
-  mesh.castShadow=true; mesh.receiveShadow=true; mesh.name=name; g.add(mesh); return mesh;
+function canvasTexture(draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void, repeatX:number, repeatY:number):THREE.CanvasTexture {
+  const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
+  const ctx=canvas.getContext('2d')!;
+  draw(ctx,512,512);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.repeat.set(repeatX,repeatY);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
 }
-function wallX(g:THREE.Group,x1:number,x2:number,z:number, openings:Array<[number,number]> = [], outer=false) {
-  const material=outer?outerMat:wallMat; const spans:Array<[number,number]>=[];
-  let cursor=x1;
-  for(const [a,b] of openings.sort((p,q)=>p[0]-q[0])) { if(a>cursor) spans.push([cursor,a]); cursor=Math.max(cursor,b); }
-  if(cursor<x2) spans.push([cursor,x2]);
-  for(const [a,b] of spans) box(g,(a+b)/2-WALL_T/2,0,z-WALL_T/2,b-a,WALL_H,WALL_T,material);
-  for(const [a,b] of openings) {
-    const mid=(a+b)/2, width=b-a;
-    box(g,mid-width/2,0,z-WALL_T/2,width,0.10,WALL_T,trimMat);
-    box(g,mid-width/2,WALL_H-0.10,z-WALL_T/2,width,0.10,WALL_T,trimMat);
-  }
+function makeMaterials() {
+  const brickMap=canvasTexture((c,w,h)=>{
+    c.fillStyle='#8f5544'; c.fillRect(0,0,w,h);
+    const colors=['#a86651','#995b47','#824a3b','#b16c55','#91513f'];
+    const bw=86,bh=34;
+    for(let row=0;row<Math.ceil(h/bh);row++){
+      const offset=row%2?bw/2:0;
+      for(let x=-bw;x<w+bw;x+=bw){
+        c.fillStyle=colors[(row*7+Math.floor(x/bw)+colors.length*8)%colors.length];
+        c.fillRect(x+offset+2,row*bh+2,bw-4,bh-4);
+        c.strokeStyle='rgba(45,28,23,.32)'; c.lineWidth=2; c.strokeRect(x+offset+2,row*bh+2,bw-4,bh-4);
+      }
+    }
+  },2.6,1.4);
+  const woodMap=canvasTexture((c,w,h)=>{
+    c.fillStyle='#98724e'; c.fillRect(0,0,w,h);
+    const shades=['#a7835e','#8d6948','#b18a62','#98724e','#795a3e'];
+    const plank=64;
+    for(let y=0;y<h;y+=plank){
+      for(let x=0;x<w;x+=128){
+        c.fillStyle=shades[(x/128+y/plank)%shades.length]; c.fillRect(x+(y/plank%2)*64,y,126,62);
+        c.strokeStyle='rgba(50,34,22,.22)'; c.lineWidth=2; c.strokeRect(x+(y/plank%2)*64,y,126,62);
+        c.strokeStyle='rgba(255,235,205,.12)'; c.beginPath(); c.moveTo(x+10,y+18); c.lineTo(x+110,y+18); c.stroke();
+      }
+    }
+  },2.8,2.8);
+  const tileMap=canvasTexture((c,w,h)=>{
+    c.fillStyle='#c9c6bb'; c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=64) for(let x=0;x<w;x+=64){
+      c.fillStyle=((x+y)/64)%2?'#d8d5ca':'#bcb9ae'; c.fillRect(x+2,y+2,60,60);
+      c.strokeStyle='rgba(90,88,80,.22)'; c.strokeRect(x+2,y+2,60,60);
+    }
+  },1.4,1.4);
+  const grassMap=canvasTexture((c,w,h)=>{
+    c.fillStyle='#55764c'; c.fillRect(0,0,w,h);
+    for(let i=0;i<1800;i++){const x=Math.random()*w,y=Math.random()*h;c.strokeStyle=i%2?'rgba(130,160,91,.38)':'rgba(36,78,43,.35)';c.beginPath();c.moveTo(x,y);c.lineTo(x+2,y-5-Math.random()*5);c.stroke();}
+  },3,3);
+  return {
+    brick:new THREE.MeshStandardMaterial({map:brickMap,roughness:.92}),
+    plaster:new THREE.MeshStandardMaterial({color:C.plaster,roughness:.9}),
+    wood:new THREE.MeshStandardMaterial({map:woodMap,roughness:.86}),
+    tile:new THREE.MeshStandardMaterial({map:tileMap,roughness:.9}),
+    stone:new THREE.MeshStandardMaterial({color:0x777a78,roughness:1}),
+    trim:new THREE.MeshStandardMaterial({color:C.trim,roughness:.65}),
+    glass:new THREE.MeshPhysicalMaterial({color:C.glass,roughness:.18,metalness:.05,transparent:true,opacity:.48}),
+    dark:new THREE.MeshStandardMaterial({color:C.dark,roughness:.8}),
+    metal:new THREE.MeshStandardMaterial({color:C.metal,metalness:.72,roughness:.32}),
+    grass:new THREE.MeshStandardMaterial({map:grassMap,roughness:1})
+  };
 }
-function wallZ(g:THREE.Group,z1:number,z2:number,x:number, openings:Array<[number,number]> = [], outer=false) {
-  const material=outer?outerMat:wallMat; const spans:Array<[number,number]>=[];
-  let cursor=z1;
-  for(const [a,b] of openings.sort((p,q)=>p[0]-q[0])) { if(a>cursor) spans.push([cursor,a]); cursor=Math.max(cursor,b); }
-  if(cursor<z2) spans.push([cursor,z2]);
-  for(const [a,b] of spans) box(g,x-WALL_T/2,0,(a+b)/2-WALL_T/2,WALL_T,WALL_H,b-a,material);
-  for(const [a,b] of openings) {
-    const mid=(a+b)/2,width=b-a;
-    box(g,x-WALL_T/2,0,mid-width/2,WALL_T,0.10,width,trimMat);
-    box(g,x-WALL_T/2,WALL_H-0.10,mid-width/2,WALL_T,0.10,width,trimMat);
-  }
+function box(g:THREE.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material,name='') {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  mesh.position.set(x+w/2,y+h/2,z+d/2); mesh.castShadow=true; mesh.receiveShadow=true; mesh.name=name; g.add(mesh); return mesh;
 }
-function furniture(g:THREE.Group, x:number,z:number,w:number,d:number,color:number,h=0.55) {
-  box(g,x,0.12,z,w,h,d,mat(color));
-  box(g,x+0.08,h+0.12,z+0.08,Math.max(.12,w-.16),.05,Math.max(.12,d-.16),mat(0xd0c2a8));
+function cylinder(g:THREE.Group,x:number,y:number,z:number,r:number,h:number,m:THREE.Material) {
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);
+  mesh.position.set(x,y+h/2,z); mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh); return mesh;
 }
 function label(g:THREE.Group,text:string,x:number,z:number) {
   const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=128;
-  const c=canvas.getContext('2d')!; c.clearRect(0,0,512,128); c.font='bold 42px Arial'; c.textAlign='center'; c.fillStyle='#b9f5ff'; c.shadowColor='#06394b'; c.shadowBlur=10; c.fillText(text.toUpperCase(),256,78);
-  const texture=new THREE.CanvasTexture(canvas); const m=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
-  const plane=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),m); plane.rotation.x=-Math.PI/2; plane.position.set(x,.04,z); g.add(plane);
+  const ctx=canvas.getContext('2d')!; ctx.font='600 38px Arial'; ctx.textAlign='center'; ctx.fillStyle='rgba(35,42,39,.78)'; ctx.fillText(text,256,76);
+  const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
+  const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.0,.5),material); mesh.rotation.x=-Math.PI/2; mesh.position.set(x,.025,z); g.add(mesh);
 }
-
+function wallX(g:THREE.Group,x1:number,x2:number,z:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material) {
+  const sorted=[...openings].sort((a,b)=>a[0]-b[0]); let cursor=x1;
+  for(const [a,b] of sorted){if(a>cursor)box(g,cursor,0,z-WALL_T/2,a-cursor,WALL_H,WALL_T,m);cursor=Math.max(cursor,b);}
+  if(cursor<x2)box(g,cursor,0,z-WALL_T/2,x2-cursor,WALL_H,WALL_T,m);
+  for(const [a,b] of sorted){const w=b-a;box(g,a,0,z-WALL_T/2,.07,WALL_H,.08,trim);box(g,b-.07,0,z-WALL_T/2,.07,WALL_H,.08,trim);box(g,a,WALL_H-.12,z-WALL_T/2,w,.12,WALL_T,trim);}
+}
+function wallZ(g:THREE.Group,z1:number,z2:number,x:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material) {
+  const sorted=[...openings].sort((a,b)=>a[0]-b[0]);let cursor=z1;
+  for(const [a,b] of sorted){if(a>cursor)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,a-cursor,m);cursor=Math.max(cursor,b);}
+  if(cursor<z2)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,z2-cursor,m);
+  for(const [a,b] of sorted){const w=b-a;box(g,x-WALL_T/2,0,a,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,0,b-.07,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,WALL_H-.12,a,WALL_T,.12,w,trim);}
+}
+function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>,rotation=0) {
+  const leaf=box(g,x,0.05,z,width,.04,.10,new THREE.MeshStandardMaterial({color:0x805a3b,roughness:.65}),'Drzwi');
+  leaf.position.set(x+width/2,.99,z+.05); leaf.rotation.y=rotation;
+  box(g,x,0,z-.06,.07,2.05,.10,materials.trim);box(g,x+width-.07,0,z-.06,.07,2.05,.10,materials.trim);
+  cylinder(g,x+width-.15,1.0,z+.14,.035,.035,materials.metal);
+}
+function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0) {
+  const y=.92, h=.95;
+  box(g,x,y,z-.045,w,.07,.10,materials.trim);box(g,x,y+h-.07,z-.045,w,.07,.10,materials.trim);
+  box(g,x,y,z-.045,.07,h,.10,materials.trim);box(g,x+w-.07,y,z-.045,.07,h,.10,materials.trim);
+  box(g,x+.07,y+.07,z-.018,w-.14,h-.14,.035,materials.glass,'Okno');
+  box(g,x+w/2-.025,y+.07,z-.055,.05,h-.14,.06,materials.trim);
+}
+function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<typeof makeMaterials>) {
+  const y=.92,w=.10,h=.95;
+  box(g,x-.045,y,z,w,.07,d,materials.trim);box(g,x-.045,y+h-.07,z,w,.07,d,materials.trim);
+  box(g,x-.045,y,z,.10,h,.07,materials.trim);box(g,x-.045,y,z+d-.07,.10,h,.07,materials.trim);
+  box(g,x-.018,y+.07,z+.07,.035,h-.14,d-.14,materials.glass,'Okno');
+}
+function sofa(g:THREE.Group,x:number,z:number,w:number,d:number,m:THREE.Material) {
+  box(g,x,z===-1?0:.12,z,w,.42,d,m,'Sofa');
+  box(g,x,.48,z,w,.48,.18,m);box(g,x,.12,z,w,.48,.16,m);
+  box(g,x,.18,z,w,.38,.12,m);
+  for(let i=0;i<2;i++)box(g,x+.12+i*(w-.24)/2,.55,z+.22,.10,.10,.10,new THREE.MeshStandardMaterial({color:0xd0c3ad}));
+  box(g,x,.12,z,.18,.55,d,m);box(g,x+w-.18,.12,z,.18,.55,d,m);
+}
+function bed(g:THREE.Group,x:number,z:number,w:number,d:number,mattress:THREE.Material,blanket:THREE.Material) {
+  box(g,x,.18,z,w,.32,d,new THREE.MeshStandardMaterial({color:0x6c513d}),'Łóżko');
+  box(g,x+.06,.5,z+.06,w-.12,.2,d-.12,mattress);
+  box(g,x+.08,.71,z+.95,w-.16,.06,d*.45,blanket);
+  box(g,x+.10,.70,z+.12,w*.36,.12,.42,new THREE.MeshStandardMaterial({color:0xe9e5d9}));
+  box(g,x+w*.55,.70,z+.12,w*.36,.12,.42,new THREE.MeshStandardMaterial({color:0xe9e5d9}));
+  box(g,x-.04,.12,z-.08,w+.08,.9,.10,new THREE.MeshStandardMaterial({color:0x75583f}));
+}
+function desk(g:THREE.Group,x:number,z:number,w:number,d:number,m:THREE.Material) {
+  box(g,x,.72,z,w,.08,d,m,'Biurko');
+  for(const dx of [.08,w-.16])for(const dz of [.08,d-.16])box(g,x+dx,.05,z+dz,.08,.68,.08,m);
+}
+function shelf(g:THREE.Group,x:number,z:number,w:number,d:number,h:number,m:THREE.Material) {
+  box(g,x,.08,z,w,h,d,m,'Regał');
+  for(let y=.45;y<h;y+=.42)box(g,x+.04,y,z-.015,w-.08,.035,d+.03,new THREE.MeshStandardMaterial({color:0xd4c0a3}));
+  for(let i=0;i<5;i++)box(g,x+.08+i*(w-.18)/5,.5,z+.05,(w-.22)/5,.28,d-.1,new THREE.MeshStandardMaterial({color:[0xb35e32,0x557c5b,0x3c6b8c,0xc49b54,0x8e5e9e][i]}));
+}
+function makeFloor(g:THREE.Group,r:RoomSpec,materials:ReturnType<typeof makeMaterials>) {
+  const m=r.kind==='tile'?materials.tile:r.kind==='stone'?materials.stone:materials.wood;
+  const floor=box(g,r.x,-.12,r.z,r.w,.14,r.d,m,r.name);floor.userData.roomId=r.id;floor.name=r.name;
+  label(g,r.name.toUpperCase(),r.x+r.w/2,r.z+r.d/2);
+}
+function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof makeMaterials>) {
+  cylinder(g,x,.02,z,.18,.04,materials.dark);
+  cylinder(g,x,.06,z,.09,.16,materials.trim);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.10,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
+  bulb.position.set(x,.28,z);g.add(bulb);
+}
+function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
+  // Taras w górnej lewej części rzutu.
+  box(g,-3.0,-.14,-1.45,2.75,.16,2.25,materials.wood,'Taras');
+  for(let i=0;i<4;i++)box(g,-3+i*.88,-.04,-1.42,.035,.03,2.18,materials.trim);
+  // Pergola and dining table.
+  for(const [x,z] of [[-2.85,-1.25],[-.4,-1.25],[-2.85,.65],[-.4,.65]] as number[][])box(g,x,.02,z,.10,2.35,.10,materials.wood);
+  box(g,-2.9,2.28,-1.3,2.6,.12,.10,materials.wood);box(g,-2.9,2.28,.55,2.6,.12,.10,materials.wood);
+  for(let i=0;i<9;i++)box(g,-2.85+i*.30,2.36,-1.3,.045,.08,2.0,materials.wood);
+  box(g,-2.2,.72,-.55,1.1,.08,.65,materials.dark,'Stół tarasowy');
+  for(const [x,z] of [[-2.5,-.95],[-1.0,-.95],[-2.5,.1],[-1.0,.1]] as number[][]){box(g,x,.08,z,.42,.38,.42,materials.wood);box(g,x,.45,z,.42,.06,.42,materials.wood);}
+  // Trawnik i żwirowy podjazd, prowadzony przy ścianie holu/spiżarni.
+  box(g,-2,-.18,2.0,1.55,.18,5.4,materials.grass,'Ogród');
+  const driveMat=new THREE.MeshStandardMaterial({color:0x8a8982,roughness:1});
+  box(g,5.65,-.16,5.6,2.0,.16,5.2,driveMat,'Podjazd');
+  // Brama przesuwna równoległa do prawej ściany holu.
+  box(g,5.72,.05,7.85,.10,1.55,1.75,materials.metal,'Brama przesuwna');
+  for(let i=0;i<12;i++)box(g,5.70,.08,7.9+i*.14,.12,1.48,.035,materials.dark);
+  box(g,5.58,.05,7.72,.16,1.8,.14,materials.dark,'Słupek bramy');
+  box(g,5.58,.05,9.58,.16,1.8,.14,materials.dark,'Słupek bramy');
+}
 function buildGroundFloor():THREE.Group {
-  const g=new THREE.Group(); g.name='Parter';
+  const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
   const rooms:RoomSpec[]=[
-    {id:'salon',name:'Salon',x:0,z:0,w:4.15,d:4.0,color:0x9a7656},
-    {id:'pokoj-mlodego',name:'Pokój młodego',x:4.15,z:0,w:4.2,d:4.0,color:0x76513d},
-    {id:'lazienka',name:'Łazienka',x:0,z:4,w:2.05,d:3.0,color:0xb8a17d},
-    {id:'kuchnia',name:'Kuchnia',x:2.05,z:4,w:3.35,d:3.0,color:0x9a7656},
-    {id:'sypialnia',name:'Sypialnia',x:5.4,z:4,w:2.95,d:3.0,color:0x76513d},
-    {id:'spizarnia',name:'Spiżarnia',x:0,z:7,w:2.05,d:2.15,color:0xb8a17d},
-    {id:'hol',name:'Hol wejściowy',x:2.05,z:7,w:3.35,d:2.15,color:0x9a7656}
+    {id:'salon',name:'Salon',x:0,z:0,w:4.15,d:4.0,color:0x9a7656,kind:'wood'},
+    {id:'pokoj-mlodego',name:'Pokój młodego',x:4.15,z:0,w:4.25,d:4.0,color:0x76513d,kind:'wood'},
+    {id:'lazienka',name:'Łazienka',x:0,z:4,w:1.76,d:3.45,color:0xb8a17d,kind:'tile'},
+    {id:'kuchnia',name:'Kuchnia',x:1.76,z:4,w:3.14,d:3.45,color:0x9a7656,kind:'wood'},
+    {id:'sypialnia',name:'Sypialnia',x:4.9,z:4,w:3.5,d:3.45,color:0x76513d,kind:'wood'},
+    {id:'spizarnia',name:'Spiżarnia',x:0,z:7.45,w:2.1,d:2.2,color:0xb8a17d,kind:'tile'},
+    {id:'hol',name:'Hol wejściowy',x:2.1,z:7.45,w:3.3,d:2.2,color:0x9a7656,kind:'wood'}
   ];
-  for(const r of rooms) {
-    const floor=box(g,r.x,-.12,r.z,r.w,.14,r.d,mat(r.color)); floor.userData.roomId=r.id; floor.name=r.name;
-    label(g,r.name,r.x+r.w/2,r.z+r.d/2);
-  }
-  // Exterior shell, with entry on the right-hand wall.
-  wallX(g,0,8.35,0,[[1.0,2.0]],true);
-  wallX(g,0,5.4,9.15,[[2.7,3.55]],true);
-  wallZ(g,0,9.15,0,[[5.0,6.0]],true);
-  wallZ(g,0,4,8.35,[],true);
-  wallZ(g,4,7,8.35,[[4.8,5.8]],true);
-  wallZ(g,7,9.15,5.4,[],true);
-  // Main internal partitions and door openings.
-  wallX(g,0,8.35,4,[[1.2,2.0],[4.4,5.2]],false);
-  wallX(g,0,5.4,7,[[2.3,3.1]],false);
-  wallZ(g,0,4,4.15,[[2.4,3.25]],false);
-  wallZ(g,4,9.15,2.05,[[5.0,5.8]],false);
-  wallZ(g,4,7,5.4,[[4.7,5.5]],false);
-  // Windows as cyan low-profile frames on exterior walls.
-  for(const [x,z,w] of [[1.0,0,1.0],[5.3,0,1.2],[1.0,9.15,1.0],[6.1,4,1.0]] as number[][]) {
-    box(g,x,.95,z-.04,w,.85,.08,trimMat);
-    box(g,x+.06,1.02,z-.01,w-.12,.7,.025,mat(0x75b9cb,.25));
-  }
-  // Interior furnishing blockouts based on Planner 5D room placement.
-  furniture(g,.35,.55,1.25,2.9,0xc49b67,.5); // living room sofa / media
-  furniture(g,2.05,1.15,1.35,.8,0x44352b,.65);
-  furniture(g,4.45,.35,1.1,2.0,0x286b70,.62); // son bed
-  furniture(g,6.9,.45,1.05,.55,0xb08a55,.9);
-  furniture(g,4.55,2.6,2.2,.9,0x8c633d,.8); // LEGO table
-  furniture(g,2.35,4.25,2.7,.55,0x9c7048,.9); // kitchen run
-  furniture(g,2.35,6.0,1.4,.55,0xb58a5b,.85);
-  furniture(g,5.7,4.35,2.2,2.25,0x9b927f,.45); // bed
-  furniture(g,.15,4.3,.55,2.35,0xe5e5e0,.7); // bath
-  // Terrace upper-left in the agreed site orientation; exterior driveway along hall/pantry side.
-  const terrace=box(g,-3,-.13,-1.2,2.7,.16,2.0,mat(0x806044)); terrace.name='Taras';
-  for(let i=0;i<4;i++) box(g,-3+i*.82,0.04,-1.2,.06,2.2,.06,trimMat);
-  const drive=box(g,9.15,-.14,3.0,2.25,.16,6.6,mat(0x777a78)); drive.name='Podjazd';
-  // Sliding gate is opposite the entrance and parallel to the house's right-hand wall.
-  const gate=box(g,10.32,.08,4.35,.10,1.65,1.85,mat(0x454b4d),'Brama przesuwna');
-  gate.userData.kind='gate';
-  box(g,10.25,.08,4.25,.18,1.8,.12,mat(0x555b5d),'Słupek bramy');
-  box(g,10.25,.08,6.18,.18,1.8,.12,mat(0x555b5d),'Słupek bramy');
-  const garden=box(g,-1.8,-.16,2.2,1.55,.18,4.7,mat(0x365a3e)); garden.name='Ogród';
+  rooms.forEach(r=>makeFloor(g,r,m));
+  // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
+  wallX(g,0,8.4,0,[[1.0,2.0],[5.3,6.6]],m.brick,m.trim);
+  wallZ(g,0,9.65,0,[[5.0,6.0]],m.brick,m.trim);
+  wallZ(g,0,7.45,8.4,[],m.brick,m.trim);
+  wallX(g,0,5.4,9.65,[],m.brick,m.trim);
+  wallZ(g,7.45,9.65,5.4,[[8.0,8.95]],m.brick,m.trim);
+  wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
+  // Ściany działowe i przejścia.
+  wallX(g,0,8.4,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
+  wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
+  wallZ(g,0,4.0,4.15,[[2.45,3.25]],m.plaster,m.trim);
+  wallZ(g,4.0,7.45,1.76,[[5.0,5.8]],m.plaster,m.trim);
+  wallZ(g,4.0,7.45,4.9,[[5.1,5.9]],m.plaster,m.trim);
+  wallZ(g,7.45,9.65,2.1,[[8.0,8.8]],m.plaster,m.trim);
+  // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
+  doorZ(g,5.4,8.0,.95,m);
+  doorZ(g,1.05,4.0,.85,m);
+  doorZ(g,4.35,4.0,.8,m);
+  doorZ(g,2.45,7.45,.75,m);
+  // Okna z ramami i szybami.
+  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.15,m);
+  windowX(g,2.3,9.65,1.15,m);windowZ(g,8.4,4.55,1.25,m);
+  // Salon: sofa, stolik, szafka RTV, telewizor i lampa.
+  sofa(g,.35,.55,2.55,.92,new THREE.MeshStandardMaterial({color:0x8c877a,roughness:.9}));
+  box(g,1.15,.42,1.85,1.1,.16,.62,m.wood,'Stolik kawowy');
+  box(g,3.25,.25,.55,.72,.48,2.0,m.wood,'Szafka RTV');
+  box(g,3.18,.78,.85,.10,.78,1.15,m.dark,'Telewizor');
+  cylinder(g,.85,.0,3.2,.16,.04,m.dark);cylinder(g,.85,.04,3.2,.035,.68,m.metal);
+  // Pokój młodego: łóżko, trzy regały LEGO, dwa biurka i lampki.
+  bed(g,4.45,.35,1.35,2.05,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x557b79}));
+  shelf(g,7.75,.25,.48,2.9,2.15,m.wood);shelf(g,7.18,.25,.48,2.9,2.15,m.wood);shelf(g,6.61,.25,.48,2.9,2.15,m.wood);
+  desk(g,4.45,2.75,1.45,.65,m.wood);desk(g,6.05,2.75,1.55,.65,m.wood);
+  for(const x of [5.15,6.8]){box(g,x,.8,2.9,.05,.05,.05,m.metal);cylinder(g,x,.85,2.92,.025,.5,m.metal);}
+  // Kuchnia: zabudowa, blat, płyta gazowa, zlew, lodówka i okap.
+  box(g,1.9,.15,4.2,2.75,.82,.62,m.wood,'Szafki kuchenne');
+  box(g,1.9,.97,4.16,2.75,.08,.68,m.trim,'Blat kuchenny');
+  box(g,2.25,1.05,4.27,.62,.035,.45,m.dark,'Płyta gazowa');
+  for(const x of [2.4,2.72])for(const z of [4.38,4.62])cylinder(g,x,1.09,z,.065,.025,m.metal);
+  box(g,4.0,.15,4.18,.48,1.8,.62,m.trim,'Lodówka');
+  box(g,1.9,1.45,4.2,2.75,.42,.22,m.wood,'Szafki wiszące');
+  box(g,2.6,1.88,4.25,1.25,.12,.12,m.metal,'Okap');
+  // Sypialnia: łóżko 2x2 m, stoliki, komoda i ekran projektora.
+  bed(g,5.55,.45,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
+  box(g,7.75,.25,5.0,.48,.68,1.6,m.wood,'Komoda');
+  box(g,5.05,1.2,4.1,2.8,.95,.04,m.trim,'Ekran projektora');
+  box(g,5.1,.25,6.65,.42,.45,.42,m.wood,'Szafka nocna');
+  addLighting(g,5.3,6.9,m);
+  // Łazienka: wanna, umywalka, WC i prysznic.
+  box(g,.18,.12,4.25,1.35,.48,1.15,m.trim,'Wanna');
+  box(g,.35,.62,4.35,1.0,.08,.95,m.glass);
+  box(g,.2,.2,5.75,.55,.75,.48,m.trim,'Umywalka');
+  cylinder(g,1.35,.12,6.55,.25,.34,m.trim);
+  box(g,.15,.1,6.85,1.25,.05,.42,m.glass,'Kabina prysznicowa');
+  // Spiżarnia: półki wzdłuż ścian.
+  shelf(g,.15,.15,.48,1.85,2.1,m.wood);
+  shelf(g,1.48,.15,.48,1.85,2.1,m.wood);
+  // Hol: szafka na buty i wieszak.
+  box(g,2.35,.12,7.75,1.2,.55,.38,m.wood,'Szafka na buty');
+  for(let i=0;i<4;i++)cylinder(g,3.85+i*.22,.95,7.72,.035,.32,m.metal);
+  // Schody w salonie — zgodnie z obecnym, a nie przyszłym układem.
+  for(let i=0;i<8;i++)box(g,.15+i*.24,.12+i*.22,3.25,.24,.18, .9,m.wood,'Stopień schodów');
+  addExterior(g,m);
   return g;
 }
-
 function buildUpperFloor():THREE.Group {
-  const g=new THREE.Group(); g.name='Piętro';
+  const g=new THREE.Group();g.name='Piętro';const m=makeMaterials();
   const rooms:RoomSpec[]=[
-    {id:'pokoj-gora-lewy',name:'Pokój piętro',x:0,z:0,w:4.18,d:3.2,color:0xb89c73},
-    {id:'pokoj-gora-prawy',name:'Pokój piętro',x:4.18,z:0,w:4.2,d:3.95,color:0xb89c73},
-    {id:'lazienka-gora',name:'Łazienka',x:0,z:3.2,w:1.76,d:3.2,color:0x9d9a8b}
+    {id:'pokoj-gora-lewy',name:'Pokój na piętrze',x:0,z:0,w:4.18,d:3.2,color:0xb89c73,kind:'wood'},
+    {id:'pokoj-gora-prawy',name:'Pokój na piętrze',x:4.18,z:0,w:4.2,d:3.95,color:0xb89c73,kind:'wood'},
+    {id:'lazienka-gora',name:'Łazienka na piętrze',x:0,z:3.2,w:1.76,d:3.2,color:0x9d9a8b,kind:'tile'}
   ];
-  for(const r of rooms) { const f=box(g,r.x,-.12,r.z,r.w,.14,r.d,mat(r.color)); f.name=r.name; label(g,r.name,r.x+r.w/2,r.z+r.d/2); }
-  // Upstairs walls match the current unfinished floor plan; no future room conversion.
-  wallX(g,0,8.38,0,[[1.0,2.0]],true);
-  wallZ(g,0,3.2,0,[],true); wallZ(g,0,3.95,8.38,[],true);
-  wallX(g,0,4.18,3.2,[[.8,1.55]],false);
-  wallX(g,4.18,8.38,3.95,[[5.0,5.8]],false);
-  wallZ(g,0,3.95,4.18,[[1.2,2.0]],false);
-  wallZ(g,3.2,6.4,1.76,[[4.1,4.8]],false);
-  furniture(g,.5,1.0,1.5,1.0,0x9a7956,.55);
-  furniture(g,4.8,.8,2.0,1.0,0x9a7956,.55);
+  rooms.forEach(r=>makeFloor(g,r,m));
+  wallX(g,0,8.38,0,[[1.0,2.0]],m.brick,m.trim);
+  wallZ(g,0,3.2,0,[],m.brick,m.trim);wallZ(g,0,3.95,8.38,[],m.brick,m.trim);
+  wallX(g,0,4.18,3.2,[[.8,1.55]],m.plaster,m.trim);
+  wallX(g,4.18,8.38,3.95,[[5.0,5.8]],m.plaster,m.trim);
+  wallZ(g,0,3.95,4.18,[[1.2,2.0]],m.plaster,m.trim);
+  wallZ(g,3.2,6.4,1.76,[[4.1,4.8]],m.plaster,m.trim);
+  bed(g,.5,.75,1.8,1.9,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x8e9b90}));
+  bed(g,4.8,.8,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x8e9b90}));
+  shelf(g,3.25,.2,.65,2.4,2.1,m.wood);shelf(g,7.35,.2,.65,2.4,2.1,m.wood);
   return g;
 }
-
 export function buildHouseModel(floor:FloorKey):THREE.Group {
-  return floor==='parter' ? buildGroundFloor() : buildUpperFloor();
+  return floor==='parter'?buildGroundFloor():buildUpperFloor();
 }
