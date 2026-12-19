@@ -1,4 +1,4 @@
-name: Build HACS dashboard card
+name: Build dashboard card
 
 on:
   push:
@@ -24,6 +24,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Build HACS dashboard card"
+            git commit -m "Build dashboard card"
+            git pull --rebase origin main
             git push
           fi
