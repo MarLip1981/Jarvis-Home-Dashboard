@@ -98,11 +98,17 @@ function wallZ(g:THREE.Group,z1:number,z2:number,x:number,openings:Array<[number
   if(cursor<z2)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,z2-cursor,m);
   for(const [a,b] of sorted){const w=b-a;box(g,x-WALL_T/2,0,a,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,0,b-.07,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,WALL_H-.12,a,WALL_T,.12,w,trim);}
 }
-function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>,rotation=0) {
-  const leaf=box(g,x,0.05,z,width,.04,.10,new THREE.MeshStandardMaterial({color:0x805a3b,roughness:.65}),'Drzwi');
-  leaf.position.set(x+width/2,.99,z+.05); leaf.rotation.y=rotation;
-  box(g,x,0,z-.06,.07,2.05,.10,materials.trim);box(g,x+width-.07,0,z-.06,.07,2.05,.10,materials.trim);
-  cylinder(g,x+width-.15,1.0,z+.14,.035,.035,materials.metal);
+function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
+  const doorMat=new THREE.MeshStandardMaterial({color:0x805a3b,roughness:.72});
+  box(g,x,.05,z-.045,width,2.0,.08,doorMat,'Drzwi');
+  box(g,x,0,z-.07,.07,2.05,.12,materials.trim);box(g,x+width-.07,0,z-.07,.07,2.05,.12,materials.trim);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),materials.metal);knob.position.set(x+width-.16,1.0,z+.03);g.add(knob);
+}
+function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
+  const doorMat=new THREE.MeshStandardMaterial({color:0x76513b,roughness:.72});
+  box(g,x-.045,.05,z,.08,2.0,width,doorMat,'Drzwi wejściowe');
+  box(g,x-.07,0,z,.12,2.05,.07,materials.trim);box(g,x-.07,0,z+width-.07,.12,2.05,.07,materials.trim);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),materials.metal);knob.position.set(x+.03,1.0,z+width-.18);g.add(knob);
 }
 function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0) {
   const y=.92, h=.95;
@@ -199,7 +205,7 @@ function buildGroundFloor():THREE.Group {
   wallZ(g,4.0,7.45,4.9,[[5.1,5.9]],m.plaster,m.trim);
   wallZ(g,7.45,9.65,2.1,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
-  doorZ(g,5.4,8.0,.95,m);
+  doorInWallZ(g,5.4,8.0,.95,m);
   doorZ(g,1.05,4.0,.85,m);
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
