@@ -6,18 +6,23 @@ import { buildHouseModel } from './house3d';
 
 type HAEntity = { entity_id: string; state: string; attributes: Record<string, unknown> };
 type HomeAssistant = { states: Record<string, HAEntity>; callService: (domain: string, service: string, data: Record<string, unknown>) => Promise<void> };
-type CardConfig = { title?: string; rooms?: string[]; entities?: string[] };
+type CardConfig = { title?: string; rooms?: string[]; entities?: string[]; room_entities?: Record<string, string[]> };
+type FloorKey = 'parter' | 'pietro';
 
-const PLAN_URLS = {
-  parter: 'https://raw.githubusercontent.com/MarLip1981/Jarvis/main/home-3d-reference/Screenshot_20261216_195019_Planner%205D.jpg',
-  pietro: 'https://raw.githubusercontent.com/MarLip1981/Jarvis/main/home-3d-reference/Screenshot_20261216_195032_Planner%205D.jpg',
+const ROOM_NAMES: Record<string,string> = {
+  salon:'Salon', 'pokoj-mlodego':'Pokój młodego', lazienka:'Łazienka',
+  kuchnia:'Kuchnia', sypialnia:'Sypialnia', spizarnia:'Spiżarnia',
+  hol:'Hol wejściowy', 'pokoj-gora-lewy':'Pokój na piętrze',
+  'pokoj-gora-prawy':'Pokój na piętrze', 'lazienka-gora':'Łazienka na piętrze'
 };
 
 @customElement('jarvis-home-dashboard')
 export class JarvisHomeDashboard extends LitElement {
   @property({attribute:false}) hass?: HomeAssistant;
   @state() private selectedRoom = 'Cały dom';
-  @state() private selectedFloor: 'parter' | 'pietro' = 'parter';
+  @state() private selectedFloor: FloorKey = 'parter';
+  @state() private sceneError = '';
+  @state() private serviceError = '';
   private config: CardConfig = {};
   private renderer?: THREE.WebGLRenderer;
   private scene?: THREE.Scene;
@@ -25,81 +30,131 @@ export class JarvisHomeDashboard extends LitElement {
   private controls?: OrbitControls;
   private animationFrame = 0;
   private houseGroup?: THREE.Group;
+  private resizeObserver?: ResizeObserver;
+  private raycaster = new THREE.Raycaster();
+  private pointerStart?: {x:number;y:number};
 
   static styles = css`
-    :host{display:block;color:#d9edf5;font-family:Arial,sans-serif}
-    .frame{background:radial-gradient(ellipse at 50% 0%,#123044,#07111b 62%,#050b12);border:1px solid #1b5267;padding:18px;overflow:hidden}
-    header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1c4658;padding-bottom:13px;gap:12px}
-    .brand{font-weight:700;letter-spacing:3px;color:#e5faff;font-size:19px}.sub{font-size:9px;letter-spacing:2px;color:#51a9c1;margin-top:4px}.online{font-size:10px;letter-spacing:1px;color:#52dfbd}
-    nav{display:flex;gap:6px;overflow:auto;padding:14px 0}nav button,.floor button{white-space:nowrap;background:#091722;border:1px solid #1b4355;color:#8eb3c0;padding:8px 12px;cursor:pointer}nav button.active,.floor button.active{background:#103142;border-color:#39b9d8;color:#b9f1ff}
-    .scene{height:360px;position:relative;background:radial-gradient(ellipse at 50% 35%,#102b39,#07111a 72%);border:1px solid #1b4355;overflow:hidden}
-    canvas{display:block;width:100%;height:100%;touch-action:none}
-    .sceneHud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}
-    .tag{font-size:9px;letter-spacing:1.5px;color:#7edff2;background:#071722d9;border:1px solid #1b5267;padding:7px 9px}
-    .floor{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
-    .floor button{font-size:10px;padding:7px 10px}
-    .hint{position:absolute;left:12px;bottom:12px;color:#7299a8;font-size:9px;letter-spacing:.5px;pointer-events:none}
-    .section{font-size:11px;letter-spacing:2px;color:#55bad3;margin:18px 0 10px}.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-    .device{display:flex;align-items:center;gap:10px;text-align:left;background:#091722;border:1px solid #1b4355;color:#a6cbd6;padding:12px;cursor:pointer;min-width:0}.device.on{border-color:#268ba5;background:#0b2633;color:#d0f7ff}
-    .lamp{font-size:18px;color:#4b9db4}.name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.state{font-size:9px;letter-spacing:1px;color:#6e9aaa}
-    .empty{padding:18px;text-align:center;border:1px dashed #214353;color:#779eac;font-size:12px}footer{display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid #173442;color:#527c8c;font-size:9px;letter-spacing:1px}
-    @media(max-width:500px){.frame{padding:12px}.scene{height:320px}.brand{font-size:16px}.hint{max-width:60%;line-height:1.4}}
+    :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Arial,sans-serif)}
+    .wrap{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,12px);overflow:hidden}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--divider-color)}
+    .floors{display:flex;gap:6px}
+    button{font:inherit;cursor:pointer}
+    .floors button,.room-list button{border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);padding:8px 12px}
+    button.active{border-color:var(--primary-color);background:var(--primary-color);color:var(--text-primary-color,#fff)}
+    .stage{height:470px;position:relative;background:#d9dedb;overflow:hidden}
+    canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+    .stage-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--card-background-color);color:var(--error-color)}
+    .help{position:absolute;left:12px;bottom:10px;padding:6px 9px;border-radius:6px;background:#ffffffd9;color:#34434a;font-size:11px;pointer-events:none}
+    .room-list{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-top:1px solid var(--divider-color)}
+    .room-list button{white-space:nowrap;font-size:12px}
+    .devices{padding:12px;border-top:1px solid var(--divider-color)}
+    .devices-title{font-size:13px;font-weight:600;margin:0 0 9px}
+    .device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px}
+    .device{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;padding:10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color)}
+    .device.on{border-color:var(--success-color,#4caf50)}
+    .device-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+    .device-state{font-size:10px;text-transform:uppercase;opacity:.7}
+    .notice{padding:12px;color:var(--secondary-text-color);font-size:12px}
+    .error{padding:8px 12px;color:var(--error-color);font-size:12px}
+    @media(max-width:600px){.stage{height:390px}.toolbar{padding:9px}.room-list{padding:8px}.device-grid{grid-template-columns:1fr 1fr}.device{padding:8px;gap:6px}}
   `;
 
   setConfig(config: CardConfig) { this.config = config ?? {}; }
-  getCardSize() { return 7; }
+  getCardSize() { return 8; }
 
   firstUpdated() { this.initScene(); }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     cancelAnimationFrame(this.animationFrame);
+    this.resizeObserver?.disconnect();
     this.controls?.dispose();
     this.renderer?.dispose();
   }
 
   private initScene() {
     const canvas = this.renderRoot.querySelector('canvas');
-    if (!canvas || this.renderer) return;
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#07131d');
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1000);
-    this.camera.position.set(12, 15, 19);
-    this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.07;
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 38;
-    this.controls.maxPolarAngle = Math.PI * 0.48;
-    this.controls.target.set(0, 0, 0);
-    const grid = new THREE.GridHelper(34, 34, 0x1d7187, 0x174354);
-    (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.36;
-    this.scene.add(grid);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.8));
-    const key = new THREE.DirectionalLight(0x9deaff, 2.2);
-    key.position.set(8, 15, 10);
-    this.scene.add(key);
-    this.loadPlan();
-    const resize = () => {
-      if (!this.renderer || !this.camera) return;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      this.renderer.setSize(rect.width, rect.height, false);
-      this.camera.aspect = rect.width / rect.height;
-      this.camera.updateProjectionMatrix();
-    };
-    new ResizeObserver(resize).observe(canvas);
-    resize();
-    const draw = () => {
-      this.animationFrame = requestAnimationFrame(draw);
-      this.controls?.update();
-      this.renderer?.render(this.scene!, this.camera!);
-    };
-    draw();
+    if (!canvas) return;
+    try {
+      this.scene = new THREE.Scene();
+      this.scene.background = new THREE.Color('#d9dedb');
+      this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+      this.camera.position.set(13, 14, 17);
+      this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.controls = new OrbitControls(this.camera, canvas);
+      this.controls.enableDamping = true;
+      this.controls.dampingFactor = 0.08;
+      this.controls.minDistance = 7;
+      this.controls.maxDistance = 32;
+      this.controls.maxPolarAngle = Math.PI * 0.49;
+      this.controls.target.set(4, 0, 4.5);
+      this.scene.add(new THREE.HemisphereLight(0xffffff,0x77736a,2.1));
+      const sun = new THREE.DirectionalLight(0xffffff,2.2);
+      sun.position.set(-7,14,9);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048,2048);
+      this.scene.add(sun);
+      this.loadPlan();
+      this.resizeObserver = new ResizeObserver(() => this.resizeScene(canvas));
+      this.resizeObserver.observe(canvas);
+      this.resizeScene(canvas);
+      canvas.addEventListener('pointerdown',this.onPointerDown);
+      canvas.addEventListener('pointerup',this.onPointerUp);
+      const draw = () => {
+        this.animationFrame = requestAnimationFrame(draw);
+        this.controls?.update();
+        if(this.scene && this.camera) this.renderer?.render(this.scene,this.camera);
+      };
+      draw();
+    } catch (error) {
+      this.sceneError = error instanceof Error ? error.message : 'Nie udało się uruchomić renderera 3D.';
+      this.requestUpdate();
+    }
+  }
+
+  private resizeScene(canvas: HTMLCanvasElement) {
+    if (!this.renderer || !this.camera) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    this.renderer.setSize(rect.width,rect.height,false);
+    this.camera.aspect = rect.width/rect.height;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private onPointerDown = (event: PointerEvent) => { this.pointerStart={x:event.clientX,y:event.clientY}; };
+  private onPointerUp = (event: PointerEvent) => {
+    if(!this.pointerStart || !this.camera || !this.houseGroup) return;
+    const dx=event.clientX-this.pointerStart.x, dy=event.clientY-this.pointerStart.y;
+    this.pointerStart=undefined;
+    if(Math.hypot(dx,dy)>6) return;
+    const canvas=event.currentTarget as HTMLCanvasElement;
+    const rect=canvas.getBoundingClientRect();
+    const pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    this.raycaster.setFromCamera(pointer,this.camera);
+    const floors:THREE.Object3D[]=[];
+    this.houseGroup.traverse(o=>{if(o.userData.roomId)floors.push(o);});
+    const hit=this.raycaster.intersectObjects(floors,false)[0];
+    if(hit?.object.userData.roomId){
+      this.selectedRoom=ROOM_NAMES[String(hit.object.userData.roomId)]??'Cały dom';
+      this.highlightSelectedRoom();
+      this.requestUpdate();
+    }
+  };
+
+  private highlightSelectedRoom() {
+    if(!this.houseGroup) return;
+    this.houseGroup.traverse(o=>{
+      if(!(o instanceof THREE.Mesh) || !o.userData.roomId) return;
+      const selected=ROOM_NAMES[String(o.userData.roomId)]===this.selectedRoom;
+      const material=o.material as THREE.MeshStandardMaterial;
+      material.emissive?.set(selected?0x4c766d:0x000000);
+      material.emissiveIntensity=selected?0.24:0;
+    });
   }
 
   private loadPlan() {
@@ -110,17 +165,22 @@ export class JarvisHomeDashboard extends LitElement {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
-          
+          materials.forEach(material=>material.dispose());
         }
       });
     }
     this.houseGroup = buildHouseModel(this.selectedFloor);
-    if (this.selectedFloor === 'pietro') this.houseGroup.position.y = 2.78;
     this.scene.add(this.houseGroup);
-    this.controls?.target.set(3.0, this.selectedFloor === 'pietro' ? 3.2 : 1.0, 3.8);
+    this.selectedRoom='Cały dom';
+    this.highlightSelectedRoom();
+    if(this.controls && this.camera){
+      this.controls.target.set(4,0,4.5);
+      this.camera.position.set(13,14,17);
+      this.controls.update();
+    }
   }
 
-  private changeFloor(floor: 'parter' | 'pietro') {
+  private changeFloor(floor: FloorKey) {
     if (this.selectedFloor === floor) return;
     this.selectedFloor = floor;
     this.loadPlan();
@@ -129,29 +189,43 @@ export class JarvisHomeDashboard extends LitElement {
   private get lights(): HAEntity[] {
     if (!this.hass) return [];
     const selected = this.config.entities?.length ? new Set(this.config.entities) : null;
-    return Object.values(this.hass.states).filter(e => e.entity_id.startsWith('light.') && (!selected || selected.has(e.entity_id)));
+    let list=Object.values(this.hass.states).filter(e=>e.entity_id.startsWith('light.')&&(!selected||selected.has(e.entity_id)));
+    const mapped=this.config.room_entities?.[this.selectedRoom];
+    if(mapped?.length) list=list.filter(e=>mapped.includes(e.entity_id));
+    return list;
   }
+
   private async toggle(entity: HAEntity) {
     if (!this.hass) return;
-    await this.hass.callService('light', entity.state === 'on' ? 'turn_off' : 'turn_on', {entity_id:entity.entity_id});
+    this.serviceError='';
+    try { await this.hass.callService('light',entity.state==='on'?'turn_off':'turn_on',{entity_id:entity.entity_id}); }
+    catch(error){this.serviceError=error instanceof Error?error.message:'Nie udało się wykonać usługi Home Assistant.';}
   }
+
   render() {
-    const rooms = this.config.rooms ?? ['Cały dom','Salon','Kuchnia','Hol','Sypialnia','Pokój młodego','Ogród','Wjazd'];
-    return html`<section class="frame">
-      <header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">HOME ENVIRONMENT SYSTEM</div></div><div class="online">● HOME ASSISTANT</div></header>
-      <nav>${rooms.map(room => html`<button class=${this.selectedRoom===room?'active':''} @click=${()=>this.selectedRoom=room}>${room}</button>`)}</nav>
-      <div class="scene">
-        <canvas aria-label="Trójwymiarowy podgląd rzutu domu"></canvas>
-        <div class="sceneHud"><span class="tag">PLAN REFERENCE / 3D VIEW</span><span class="tag">ORBIT · ZOOM · PAN</span></div>
-        <div class="hint">Model przestrzenny domu · otwarty dach · ściany, pokoje i wyposażenie w 3D.</div>
-        <div class="floor"><button class=${this.selectedFloor==='parter'?'active':''} @click=${()=>this.changeFloor('parter')}>PARTER</button><button class=${this.selectedFloor==='pietro'?'active':''} @click=${()=>this.changeFloor('pietro')}>PIĘTRO</button></div>
+    const rooms = this.config.rooms ?? ['Cały dom','Salon','Pokój młodego','Kuchnia','Łazienka','Sypialnia','Spiżarnia','Hol wejściowy'];
+    return html`<section class="wrap">
+      <div class="toolbar">
+        <strong>${this.config.title??'Dom'}</strong>
+        <div class="floors">
+          <button class=${this.selectedFloor==='parter'?'active':''} @click=${()=>this.changeFloor('parter')}>Parter</button>
+          <button class=${this.selectedFloor==='pietro'?'active':''} @click=${()=>this.changeFloor('pietro')}>Piętro</button>
+        </div>
       </div>
-      <div class="section">URZĄDZENIA I ŚWIATŁA · ${this.lights.length}</div>
-      ${this.lights.length ? html`<div class="devices">${this.lights.map(e=>html`<button class="device ${e.state==='on'?'on':''}" @click=${()=>this.toggle(e)}><span class="lamp">◉</span><span class="name">${String(e.attributes.friendly_name??e.entity_id)}</span><span class="state">${e.state.toUpperCase()}</span></button>`)}</div>` : html`<div class="empty">Brak encji light.* lub Home Assistant nie przekazał jeszcze stanów.</div>`}
-      <footer><span>J.A.R.V.I.S. HOME DASHBOARD</span><span>${this.selectedRoom.toUpperCase()} · ${this.selectedFloor.toUpperCase()}</span></footer>
+      <div class="stage">
+        <canvas aria-label="Interaktywny model 3D domu"></canvas>
+        ${this.sceneError?html`<div class="stage-error">Nie można uruchomić widoku 3D: ${this.sceneError}</div>`:''}
+        <div class="help">Przeciągnij, aby obrócić · szczypanie lub kółko, aby przybliżyć · dotknij pomieszczenia, aby je wybrać</div>
+      </div>
+      <div class="room-list">${rooms.map(room=>html`<button class=${this.selectedRoom===room?'active':''} @click=${()=>{this.selectedRoom=room;this.highlightSelectedRoom();}}>${room}</button>`)}</div>
+      <div class="devices">
+        <div class="devices-title">${this.selectedRoom==='Cały dom'?'Światła w domu':'Światła · '+this.selectedRoom}</div>
+        ${this.serviceError?html`<div class="error">${this.serviceError}</div>`:''}
+        ${this.lights.length?html`<div class="device-grid">${this.lights.map(e=>html`<button class="device ${e.state==='on'?'on':''}" @click=${()=>this.toggle(e)}><span>${e.state==='on'?'●':'○'}</span><span class="device-name">${String(e.attributes.friendly_name??e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>`:html`<div class="notice">${this.hass?'Brak encji light.* dla wybranego widoku.':'Oczekiwanie na dane Home Assistant.'}</div>`}
+      </div>
     </section>`;
   }
 }
 declare global { interface Window { customCards?: Array<Record<string, unknown>>; } }
 window.customCards = window.customCards || [];
-if (!window.customCards.some(card=>card.type==='jarvis-home-dashboard')) window.customCards.push({type:'jarvis-home-dashboard',name:'J.A.R.V.I.S. Home Dashboard',description:'Panel domu w stylu J.A.R.V.I.S. z podglądem rzutu 3D i encjami Home Assistant.',preview:true});
+if (!window.customCards.some(card=>card.type==='jarvis-home-dashboard')) window.customCards.push({type:'jarvis-home-dashboard',name:'Dom 3D',description:'Interaktywny model domu i sterowanie światłami Home Assistant.',preview:true});
