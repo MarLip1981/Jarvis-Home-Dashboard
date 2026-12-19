@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildHouseModel } from './house3d';
@@ -16,6 +16,7 @@ const ROOM_NAMES: Record<string,string> = {
   'pokoj-gora-prawy':'Pokój na piętrze', 'lazienka-gora':'Łazienka na piętrze'
 };
 
+@customElement('jarvis-home-dashboard')
 export class JarvisHomeDashboard extends LitElement {
   @property({attribute:false}) hass?: HomeAssistant;
   @state() private selectedRoom = 'Cały dom';
@@ -225,8 +226,6 @@ export class JarvisHomeDashboard extends LitElement {
     </section>`;
   }
 }
-if (!customElements.get('jarvis-home-dashboard')) customElements.define('jarvis-home-dashboard', JarvisHomeDashboard);
-
 declare global { interface Window { customCards?: Array<Record<string, unknown>>; } }
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card=>card.type==='jarvis-home-dashboard')) window.customCards.push({type:'jarvis-home-dashboard',name:'Dom 3D',description:'Interaktywny model domu i sterowanie światłami Home Assistant.',preview:true});
