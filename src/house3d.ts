@@ -199,13 +199,16 @@ function buildGroundFloor():THREE.Group {
   wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
   wallX(g,0,8.4,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
-  wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
   wallZ(g,0,4.0,4.15,[[2.45,3.25]],m.plaster,m.trim);
   wallZ(g,4.0,7.45,1.76,[[5.0,5.8]],m.plaster,m.trim);
   wallZ(g,4.0,7.45,4.9,[[5.1,5.9]],m.plaster,m.trim);
   wallZ(g,7.45,9.65,2.1,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
   doorInWallZ(g,5.4,8.0,.95,m);
+  doorInWallZ(g,4.15,2.45,.8,m);
+  doorInWallZ(g,1.76,5.0,.8,m);
+  doorInWallZ(g,4.9,5.1,.8,m);
+  doorInWallZ(g,2.1,8.0,.8,m);
   doorZ(g,1.05,4.0,.85,m);
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
