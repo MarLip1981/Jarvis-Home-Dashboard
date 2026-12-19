@@ -20,7 +20,7 @@ const ROOM_NAMES: Record<string,string> = {
 };
 
 export class JarvisHomeDashboard extends LitElement {
-  @property({attribute:false}) accessor hass?: HomeAssistant;
+  @property({attribute:false}) accessor hass: HomeAssistant | undefined = undefined;
   @state() private accessor selectedRoom = 'Cały dom';
   @state() accessor private selectedFloor: FloorKey = 'parter';
   @state() accessor private sceneError = '';
