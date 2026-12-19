@@ -94,9 +94,12 @@ function buildGroundFloor():THREE.Group {
   // Terrace upper-left in the agreed site orientation; exterior driveway along hall/pantry side.
   const terrace=box(g,-3,-.13,-1.2,2.7,.16,2.0,mat(0x806044)); terrace.name='Taras';
   for(let i=0;i<4;i++) box(g,-3+i*.82,0.04,-1.2,.06,2.2,.06,trimMat);
-  const drive=box(g,8.65,-.14,3.8,1.55,.16,5.8,mat(0x5b6267)); drive.name='Podjazd';
-  // Sliding gate parallel to the right wall and opposite entrance door.
-  box(g,8.55,.05,4.45,1.75,.12,.08,trimMat,'Brama przesuwna');
+  const drive=box(g,9.15,-.14,3.0,2.25,.16,6.6,mat(0x777a78)); drive.name='Podjazd';
+  // Sliding gate is opposite the entrance and parallel to the house's right-hand wall.
+  const gate=box(g,10.32,.08,4.35,.10,1.65,1.85,mat(0x454b4d),'Brama przesuwna');
+  gate.userData.kind='gate';
+  box(g,10.25,.08,4.25,.18,1.8,.12,mat(0x555b5d),'Słupek bramy');
+  box(g,10.25,.08,6.18,.18,1.8,.12,mat(0x555b5d),'Słupek bramy');
   const garden=box(g,-1.8,-.16,2.2,1.55,.18,4.7,mat(0x365a3e)); garden.name='Ogród';
   return g;
 }
