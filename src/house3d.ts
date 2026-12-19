@@ -213,7 +213,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
-  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.15,m);
+  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.15,m);windowZ(g,0,5.0,1.0,m);
   windowX(g,2.3,9.65,1.15,m);windowZ(g,8.4,4.55,1.25,m);
   // Salon: sofa, stolik, szafka RTV, telewizor i lampa.
   sofa(g,.35,.55,2.55,.92,new THREE.MeshStandardMaterial({color:0x8c877a,roughness:.9}));
