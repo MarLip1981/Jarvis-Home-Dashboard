@@ -1,8 +1,7 @@
 import { LitElement, css, html } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { buildHouseModel } from './house3d';
+import { property, state } from 'lit/decorators.js';
+import type * as THREE from 'three';
+import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 
 type HAEntity = { entity_id: string; state: string; attributes: Record<string, unknown> };
 type HomeAssistant = { states: Record<string, HAEntity>; callService: (domain: string, service: string, data: Record<string, unknown>) => Promise<void> };
@@ -16,7 +15,6 @@ const ROOM_NAMES: Record<string,string> = {
   'pokoj-gora-prawy':'Pokój na piętrze', 'lazienka-gora':'Łazienka na piętrze'
 };
 
-@customElement('jarvis-home-dashboard')
 export class JarvisHomeDashboard extends LitElement {
   @property({attribute:false}) hass?: HomeAssistant;
   @state() private selectedRoom = 'Cały dom';
@@ -27,11 +25,14 @@ export class JarvisHomeDashboard extends LitElement {
   private renderer?: THREE.WebGLRenderer;
   private scene?: THREE.Scene;
   private camera?: THREE.PerspectiveCamera;
-  private controls?: OrbitControls;
+  private controls?: OrbitControlsType;
   private animationFrame = 0;
   private houseGroup?: THREE.Group;
   private resizeObserver?: ResizeObserver;
-  private raycaster = new THREE.Raycaster();
+  private raycaster?: THREE.Raycaster;
+  private three?: typeof import('three');
+  private buildHouseModel?: (floor: FloorKey) => THREE.Group;
+  private sceneInitStarted = false;
   private pointerStart?: {x:number;y:number};
 
   static styles = css`
@@ -73,10 +74,23 @@ export class JarvisHomeDashboard extends LitElement {
     this.renderer?.dispose();
   }
 
-  private initScene() {
+  private async initScene() {
+    if (this.sceneInitStarted) return;
     const canvas = this.renderRoot.querySelector('canvas');
     if (!canvas) return;
+    this.sceneInitStarted = true;
     try {
+      // Load WebGL dependencies only after the custom element has registered.
+      // A failure in Three.js must not prevent Home Assistant from recognizing the card.
+      const [THREE, controlsModule, houseModule] = await Promise.all([
+        import('three'),
+        import('three/examples/jsm/controls/OrbitControls.js'),
+        import('./house3d'),
+      ]);
+      this.three = THREE;
+      this.raycaster = new THREE.Raycaster();
+      this.buildHouseModel = houseModule.buildHouseModel;
+      const { OrbitControls } = controlsModule;
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color('#d9dedb');
       this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
@@ -128,13 +142,13 @@ export class JarvisHomeDashboard extends LitElement {
 
   private onPointerDown = (event: PointerEvent) => { this.pointerStart={x:event.clientX,y:event.clientY}; };
   private onPointerUp = (event: PointerEvent) => {
-    if(!this.pointerStart || !this.camera || !this.houseGroup) return;
+    if(!this.pointerStart || !this.camera || !this.houseGroup || !this.raycaster || !this.three) return;
     const dx=event.clientX-this.pointerStart.x, dy=event.clientY-this.pointerStart.y;
     this.pointerStart=undefined;
     if(Math.hypot(dx,dy)>6) return;
     const canvas=event.currentTarget as HTMLCanvasElement;
     const rect=canvas.getBoundingClientRect();
-    const pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    const pointer=new this.three.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
     this.raycaster.setFromCamera(pointer,this.camera);
     const floors:THREE.Object3D[]=[];
     this.houseGroup.traverse(o=>{if(o.userData.roomId)floors.push(o);});
@@ -149,7 +163,8 @@ export class JarvisHomeDashboard extends LitElement {
   private highlightSelectedRoom() {
     if(!this.houseGroup) return;
     this.houseGroup.traverse(o=>{
-      if(!(o instanceof THREE.Mesh) || !o.userData.roomId) return;
+      const Mesh = this.three?.Mesh;
+      if(!Mesh || !(o instanceof Mesh) || !o.userData.roomId) return;
       const selected=ROOM_NAMES[String(o.userData.roomId)]===this.selectedRoom;
       const material=o.material as THREE.MeshStandardMaterial;
       material.emissive?.set(selected?0x4c766d:0x000000);
@@ -158,18 +173,19 @@ export class JarvisHomeDashboard extends LitElement {
   }
 
   private loadPlan() {
-    if (!this.scene) return;
+    if (!this.scene || !this.buildHouseModel || !this.three) return;
     if (this.houseGroup) {
       this.scene.remove(this.houseGroup);
       this.houseGroup.traverse(object => {
-        if (object instanceof THREE.Mesh) {
+        const Mesh = this.three!.Mesh;
+        if (object instanceof Mesh) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           materials.forEach(material=>material.dispose());
         }
       });
     }
-    this.houseGroup = buildHouseModel(this.selectedFloor);
+    this.houseGroup = this.buildHouseModel(this.selectedFloor);
     this.scene.add(this.houseGroup);
     this.selectedRoom='Cały dom';
     this.highlightSelectedRoom();
@@ -228,4 +244,5 @@ export class JarvisHomeDashboard extends LitElement {
 }
 declare global { interface Window { customCards?: Array<Record<string, unknown>>; } }
 window.customCards = window.customCards || [];
+if (!customElements.get('jarvis-home-dashboard')) customElements.define('jarvis-home-dashboard', JarvisHomeDashboard);
 if (!window.customCards.some(card=>card.type==='jarvis-home-dashboard')) window.customCards.push({type:'jarvis-home-dashboard',name:'Dom 3D',description:'Interaktywny model domu i sterowanie światłami Home Assistant.',preview:true});
