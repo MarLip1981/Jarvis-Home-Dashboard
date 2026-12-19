@@ -22,9 +22,9 @@ const ROOM_NAMES: Record<string,string> = {
 export class JarvisHomeDashboard extends LitElement {
   @property({attribute:false}) accessor hass: HomeAssistant | undefined = undefined;
   @state() private accessor selectedRoom = 'Cały dom';
-  @state() accessor private selectedFloor: FloorKey = 'parter';
-  @state() accessor private sceneError = '';
-  @state() accessor private serviceError = '';
+  @state() private accessor selectedFloor: FloorKey = 'parter';
+  @state() private accessor sceneError = '';
+  @state() private accessor serviceError = '';
   private config: CardConfig = {};
   private renderer?: THREE.WebGLRenderer;
   private scene?: THREE.Scene;
