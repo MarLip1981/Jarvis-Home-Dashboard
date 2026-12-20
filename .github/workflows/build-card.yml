@@ -2,7 +2,7 @@ name: Build dashboard card
 
 on:
   push:
-    branches: [main, work/threejs-plan-viewer, fix/lazy-load-3d-runtime, feature/house-model-detail]
+    branches: [main, work/threejs-plan-viewer, fix/lazy-load-3d-runtime, feature/house-model-detail, feature/responsive-display-layout]
   workflow_dispatch:
 
 permissions:
