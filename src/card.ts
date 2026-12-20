@@ -25,6 +25,8 @@ export class JarvisHomeDashboard extends LitElement {
   @state() private selectedFloor: FloorKey = 'parter';
   @state() private sceneError = '';
   @state() private serviceError = '';
+  @state() private displayMode: 'phone-portrait' | 'phone-landscape' | 'large-screen' = 'phone-portrait';
+  private displayQueryHandler = () => this.updateDisplayMode();
   private config: CardConfig = {};
   private renderer?: THREE.WebGLRenderer;
   private scene?: THREE.Scene;
@@ -42,12 +44,13 @@ export class JarvisHomeDashboard extends LitElement {
   static styles = css`
     :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Arial,sans-serif)}
     .wrap{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,12px);overflow:hidden}
+    .content{display:flex;flex-direction:column;min-width:0}
     .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--divider-color)}
     .floors{display:flex;gap:6px}
     button{font:inherit;cursor:pointer}
     .floors button,.room-list button{border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);padding:8px 12px}
     button.active{border-color:var(--primary-color);background:var(--primary-color);color:var(--text-primary-color,#fff)}
-    .stage{height:470px;position:relative;background:#d9dedb;overflow:hidden}
+    .stage{height:470px;position:relative;background:#d9dedb;overflow:hidden;min-width:0}
     canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     .stage-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--card-background-color);color:var(--error-color)}
     .help{position:absolute;left:12px;bottom:10px;padding:6px 9px;border-radius:6px;background:#ffffffd9;color:#34434a;font-size:11px;pointer-events:none}
@@ -62,18 +65,48 @@ export class JarvisHomeDashboard extends LitElement {
     .device-state{font-size:10px;text-transform:uppercase;opacity:.7}
     .notice{padding:12px;color:var(--secondary-text-color);font-size:12px}
     .error{padding:8px 12px;color:var(--error-color);font-size:12px}
-    @media(max-width:600px){.stage{height:390px}.toolbar{padding:9px}.room-list{padding:8px}.device-grid{grid-template-columns:1fr 1fr}.device{padding:8px;gap:6px}}
+    .wrap.phone-portrait .stage{height: min(58vh,430px);min-height:300px}
+    .wrap.phone-portrait .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
+    .wrap.phone-portrait .room-list{padding:8px}
+    .wrap.phone-portrait .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wrap.phone-portrait .device{padding:8px;gap:6px}
+    .wrap.phone-landscape .content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);align-items:stretch}
+    .wrap.phone-landscape .stage{height:calc(100dvh - 150px);min-height:230px;max-height:430px}
+    .wrap.phone-landscape .room-list{grid-column:1/-1;grid-row:2}
+    .wrap.phone-landscape .devices{grid-column:2;grid-row:1;overflow:auto;max-height:calc(100dvh - 150px)}
+    .wrap.phone-landscape .device-grid{grid-template-columns:1fr}
+    .wrap.phone-landscape .help{font-size:10px;max-width:85%}
+    .wrap.large-screen .stage{height: min(68vh,680px);min-height:500px}
+    .wrap.large-screen .content{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:stretch}
+    .wrap.large-screen .room-list{grid-column:1/-1;grid-row:2}
+    .wrap.large-screen .devices{grid-column:2;grid-row:1;overflow:auto;max-height:min(68vh,680px)}
+    .wrap.large-screen .device-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+    @media(max-width:600px){.wrap.phone-portrait .stage{height: min(58vh,430px);min-height:280px}}
   `;
 
   setConfig(config: CardConfig) { this.config = config ?? {}; }
   getCardSize() { return 8; }
 
-  firstUpdated() { this.initScene(); }
+  firstUpdated() {
+    this.updateDisplayMode();
+    window.addEventListener('resize', this.displayQueryHandler, {passive:true});
+    window.addEventListener('orientationchange', this.displayQueryHandler, {passive:true});
+    this.initScene();
+  }
+
+  private updateDisplayMode() {
+    const width = window.innerWidth || document.documentElement.clientWidth;
+    const height = window.innerHeight || document.documentElement.clientHeight;
+    const next = width >= 900 ? 'large-screen' : width > height ? 'phone-landscape' : 'phone-portrait';
+    if (next !== this.displayMode) this.displayMode = next;
+  }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver?.disconnect();
+    window.removeEventListener('resize', this.displayQueryHandler);
+    window.removeEventListener('orientationchange', this.displayQueryHandler);
     this.controls?.dispose();
     this.renderer?.dispose();
   }
@@ -232,7 +265,7 @@ export class JarvisHomeDashboard extends LitElement {
 
   render() {
     const rooms = this.config.rooms ?? ['Cały dom','Salon','Pokój młodego','Kuchnia','Łazienka','Sypialnia','Spiżarnia','Hol wejściowy'];
-    return html`<section class="wrap">
+    return html`<section class="wrap ${this.displayMode}" data-display-mode=${this.displayMode}>
       <div class="toolbar">
         <strong>${this.config.title??'Dom'}</strong>
         <div class="floors">
@@ -240,6 +273,7 @@ export class JarvisHomeDashboard extends LitElement {
           <button class=${this.selectedFloor==='pietro'?'active':''} @click=${()=>this.changeFloor('pietro')}>Piętro</button>
         </div>
       </div>
+      <div class="content">
       <div class="stage">
         <canvas aria-label="Interaktywny model 3D domu"></canvas>
         ${this.sceneError?html`<div class="stage-error">Nie można uruchomić widoku 3D: ${this.sceneError}</div>`:''}
@@ -250,6 +284,7 @@ export class JarvisHomeDashboard extends LitElement {
         <div class="devices-title">${this.selectedRoom==='Cały dom'?'Światła w domu':'Światła · '+this.selectedRoom}</div>
         ${this.serviceError?html`<div class="error">${this.serviceError}</div>`:''}
         ${this.lights.length?html`<div class="device-grid">${this.lights.map(e=>html`<button class="device ${e.state==='on'?'on':''}" @click=${()=>this.toggle(e)}><span>${e.state==='on'?'●':'○'}</span><span class="device-name">${String(e.attributes.friendly_name??e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>`:html`<div class="notice">${this.hass?'Brak encji light.* dla wybranego widoku.':'Oczekiwanie na dane Home Assistant.'}</div>`}
+      </div>
       </div>
     </section>`;
   }
