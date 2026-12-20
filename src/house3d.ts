@@ -112,6 +112,9 @@ function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:Retu
 }
 function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0) {
   const y=.92, h=.95;
+  // Keep the masonry below the sill and above the lintel: a window is not a full-height gap.
+  box(g,x,0,z-WALL_T/2,w,y,WALL_T,materials.brick,'Mur pod oknem');
+  box(g,x,y+h,z-WALL_T/2,w,WALL_H-y-h,WALL_T,materials.brick,'Nadproże okna');
   box(g,x,y,z-.045,w,.07,.10,materials.trim);box(g,x,y+h-.07,z-.045,w,.07,.10,materials.trim);
   box(g,x,y,z-.045,.07,h,.10,materials.trim);box(g,x+w-.07,y,z-.045,.07,h,.10,materials.trim);
   box(g,x+.07,y+.07,z-.018,w-.14,h-.14,.035,materials.glass,'Okno');
@@ -119,6 +122,9 @@ function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<t
 }
 function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<typeof makeMaterials>) {
   const y=.92,w=.10,h=.95;
+  // Masonry sill and lintel preserve the actual window opening proportions.
+  box(g,x-WALL_T/2,0,z,WALL_T,y,d,materials.brick,'Mur pod oknem');
+  box(g,x-WALL_T/2,y+h,z,WALL_T,WALL_H-y-h,d,materials.brick,'Nadproże okna');
   box(g,x-.045,y,z,w,.07,d,materials.trim);box(g,x-.045,y+h-.07,z,w,.07,d,materials.trim);
   box(g,x-.045,y,z,.10,h,.07,materials.trim);box(g,x-.045,y,z+d-.07,.10,h,.07,materials.trim);
   box(g,x-.018,y+.07,z+.07,.035,h-.14,d-.14,materials.glass,'Okno');
@@ -193,8 +199,8 @@ function buildGroundFloor():THREE.Group {
   // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
   wallX(g,0,8.4,0,[[1.0,2.0],[5.3,6.6]],m.brick,m.trim);
   wallZ(g,0,9.65,0,[[5.0,6.0]],m.brick,m.trim);
-  wallZ(g,0,7.45,8.4,[],m.brick,m.trim);
-  wallX(g,0,5.4,9.65,[],m.brick,m.trim);
+  wallZ(g,0,7.45,8.4,[[4.55,5.8]],m.brick,m.trim);
+  wallX(g,0,5.4,9.65,[[2.3,3.45]],m.brick,m.trim);
   wallZ(g,7.45,9.65,5.4,[[8.0,8.95]],m.brick,m.trim);
   wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
