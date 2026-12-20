@@ -102,12 +102,19 @@ function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType
   const doorMat=new THREE.MeshStandardMaterial({color:0x805a3b,roughness:.72});
   box(g,x,.05,z-.045,width,2.0,.08,doorMat,'Drzwi');
   box(g,x,0,z-.07,.07,2.05,.12,materials.trim);box(g,x+width-.07,0,z-.07,.07,2.05,.12,materials.trim);
+  // Recessed door panels and visible hinge hardware give the leaf real depth.
+  const panelMat=new THREE.MeshStandardMaterial({color:0x9a7350,roughness:.78});
+  for(const py of [.28,1.12]){box(g,x+.13,py,z-.092,width-.26,.62,.025,panelMat,'Płycina drzwi');box(g,x+.17,py+.04,z-.108,width-.34,.54,.012,doorMat);}
+  for(const py of [.32,1.55]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),materials.metal);hinge.position.set(x+.035,py,z-.10);g.add(hinge);}
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),materials.metal);knob.position.set(x+width-.16,1.0,z+.03);g.add(knob);
 }
 function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
   const doorMat=new THREE.MeshStandardMaterial({color:0x76513b,roughness:.72});
   box(g,x-.045,.05,z,.08,2.0,width,doorMat,'Drzwi wejściowe');
   box(g,x-.07,0,z,.12,2.05,.07,materials.trim);box(g,x-.07,0,z+width-.07,.12,2.05,.07,materials.trim);
+  const panelMat=new THREE.MeshStandardMaterial({color:0x9a7350,roughness:.78});
+  for(const pz of [.14,.58]){box(g,x-.092,.28,z+pz,.025,.62,width-.28,panelMat,'Płycina drzwi');box(g,x-.108,.32,z+pz+.04,.012,.54,width-.36,doorMat);}
+  for(const py of [.32,1.55]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),materials.metal);hinge.position.set(x-.10,py,z+.035);g.add(hinge);}
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),materials.metal);knob.position.set(x+.03,1.0,z+width-.18);g.add(knob);
 }
 function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0) {
