@@ -35,6 +35,7 @@ export class JarvisHomeDashboard extends LitElement {
   private animationFrame = 0;
   private houseGroup?: THREE.Group;
   private resizeObserver?: ResizeObserver;
+  private cardSizeObserver?: ResizeObserver;
   private raycaster?: THREE.Raycaster;
   private three?: typeof import('three');
   private buildHouseModel?: (floor: FloorKey) => THREE.Group;
@@ -43,7 +44,7 @@ export class JarvisHomeDashboard extends LitElement {
 
   static styles = css`
     :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Arial,sans-serif)}
-    .wrap{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,12px);overflow:hidden}
+    .wrap{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,12px);overflow:hidden;container-type:inline-size;}
     .content{display:flex;flex-direction:column;min-width:0}
     .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--divider-color)}
     .floors{display:flex;gap:6px}
@@ -65,23 +66,28 @@ export class JarvisHomeDashboard extends LitElement {
     .device-state{font-size:10px;text-transform:uppercase;opacity:.7}
     .notice{padding:12px;color:var(--secondary-text-color);font-size:12px}
     .error{padding:8px 12px;color:var(--error-color);font-size:12px}
-    .wrap.phone-portrait .stage{height: min(58vh,430px);min-height:300px}
-    .wrap.phone-portrait .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
-    .wrap.phone-portrait .room-list{padding:8px}
-    .wrap.phone-portrait .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .wrap.phone-portrait .device{padding:8px;gap:6px}
-    .wrap.phone-landscape .content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);align-items:stretch}
-    .wrap.phone-landscape .stage{height:calc(100dvh - 150px);min-height:230px;max-height:430px}
-    .wrap.phone-landscape .room-list{grid-column:1/-1;grid-row:2}
-    .wrap.phone-landscape .devices{grid-column:2;grid-row:1;overflow:auto;max-height:calc(100dvh - 150px)}
-    .wrap.phone-landscape .device-grid{grid-template-columns:1fr}
-    .wrap.phone-landscape .help{font-size:10px;max-width:85%}
-    .wrap.large-screen .stage{height: min(68vh,680px);min-height:500px}
-    .wrap.large-screen .content{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:stretch}
-    .wrap.large-screen .room-list{grid-column:1/-1;grid-row:2}
-    .wrap.large-screen .devices{grid-column:2;grid-row:1;overflow:auto;max-height:min(68vh,680px)}
-    .wrap.large-screen .device-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-    @media(max-width:600px){.wrap.phone-portrait .stage{height: min(58vh,430px);min-height:280px}}
+    /* Układ zależy od szerokości samej karty w dashboardzie, nie całego okna. */
+    @container (max-width: 600px) {
+      .content{display:flex;flex-direction:column}
+      .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
+      .stage{height:auto;aspect-ratio:1.18;min-height:270px;max-height:430px}
+      .room-list{padding:8px}
+      .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .device{padding:8px;gap:6px}
+      .help{font-size:10px;max-width:90%}
+    }
+    @container (min-width: 601px) {
+      .content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);align-items:stretch}
+      .stage{height:auto;aspect-ratio:1.45;min-height:390px;max-height:680px}
+      .room-list{grid-column:1/-1;grid-row:2}
+      .devices{grid-column:2;grid-row:1;overflow:auto;max-height:680px}
+      .device-grid{grid-template-columns:1fr}
+    }
+    @container (min-width: 1050px) {
+      .content{grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr)}
+      .stage{aspect-ratio:1.6;min-height:500px}
+      .device-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+    }
   `;
 
   setConfig(config: CardConfig) { this.config = config ?? {}; }
@@ -91,13 +97,16 @@ export class JarvisHomeDashboard extends LitElement {
     this.updateDisplayMode();
     window.addEventListener('resize', this.displayQueryHandler, {passive:true});
     window.addEventListener('orientationchange', this.displayQueryHandler, {passive:true});
+    this.cardSizeObserver = new ResizeObserver(() => this.updateDisplayMode());
+    this.cardSizeObserver.observe(this);
     this.initScene();
   }
 
   private updateDisplayMode() {
-    const width = window.innerWidth || document.documentElement.clientWidth;
-    const height = window.innerHeight || document.documentElement.clientHeight;
-    const next = width >= 900 ? 'large-screen' : width > height ? 'phone-landscape' : 'phone-portrait';
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+    const cardWidth = this.getBoundingClientRect().width || viewportWidth;
+    const landscape = window.matchMedia?.('(orientation: landscape)').matches ?? viewportWidth > window.innerHeight;
+    const next = viewportWidth >= 900 && cardWidth >= 900 ? 'large-screen' : viewportWidth < 900 && landscape ? 'phone-landscape' : 'phone-portrait';
     if (next !== this.displayMode) this.displayMode = next;
   }
 
@@ -105,6 +114,7 @@ export class JarvisHomeDashboard extends LitElement {
     super.disconnectedCallback();
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver?.disconnect();
+    this.cardSizeObserver?.disconnect();
     window.removeEventListener('resize', this.displayQueryHandler);
     window.removeEventListener('orientationchange', this.displayQueryHandler);
     this.controls?.dispose();
