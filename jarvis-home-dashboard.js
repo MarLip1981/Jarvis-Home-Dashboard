@@ -557,6 +557,7 @@ class ls extends wr {
   serviceError = "";
   displayMode = "phone-portrait";
   displayQueryHandler = () => this.updateDisplayMode();
+  layoutObserver;
   config = {};
   renderer;
   scene;
@@ -579,7 +580,7 @@ class ls extends wr {
     button{font:inherit;cursor:pointer}
     .floors button,.room-list button{border:1px solid var(--divider-color);border-radius:8px;background:var(--secondary-background-color);color:var(--primary-text-color);padding:8px 12px}
     button.active{border-color:var(--primary-color);background:var(--primary-color);color:var(--text-primary-color,#fff)}
-    .stage{height:470px;position:relative;background:#d9dedb;overflow:hidden;min-width:0}
+    .stage{height:clamp(280px,52vw,620px);position:relative;background:#d9dedb;overflow:hidden;min-width:0;min-height:0}
     canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
     .stage-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--card-background-color);color:var(--error-color)}
     .help{position:absolute;left:12px;bottom:10px;padding:6px 9px;border-radius:6px;background:#ffffffd9;color:#34434a;font-size:11px;pointer-events:none}
@@ -594,23 +595,23 @@ class ls extends wr {
     .device-state{font-size:10px;text-transform:uppercase;opacity:.7}
     .notice{padding:12px;color:var(--secondary-text-color);font-size:12px}
     .error{padding:8px 12px;color:var(--error-color);font-size:12px}
-    .wrap.phone-portrait .stage{height: min(58vh,430px);min-height:300px}
+    .wrap.phone-portrait .stage{height:clamp(280px,112vw,460px);min-height:280px}
     .wrap.phone-portrait .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
     .wrap.phone-portrait .room-list{padding:8px}
     .wrap.phone-portrait .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .wrap.phone-portrait .device{padding:8px;gap:6px}
     .wrap.phone-landscape .content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);align-items:stretch}
-    .wrap.phone-landscape .stage{height:calc(100dvh - 150px);min-height:230px;max-height:430px}
+    .wrap.phone-landscape .stage{height:clamp(240px,48vw,430px);min-height:240px;max-height:430px}
     .wrap.phone-landscape .room-list{grid-column:1/-1;grid-row:2}
     .wrap.phone-landscape .devices{grid-column:2;grid-row:1;overflow:auto;max-height:calc(100dvh - 150px)}
     .wrap.phone-landscape .device-grid{grid-template-columns:1fr}
     .wrap.phone-landscape .help{font-size:10px;max-width:85%}
-    .wrap.large-screen .stage{height: min(68vh,680px);min-height:500px}
+    .wrap.large-screen .stage{height:clamp(420px,42vw,680px);min-height:360px}
     .wrap.large-screen .content{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:stretch}
     .wrap.large-screen .room-list{grid-column:1/-1;grid-row:2}
     .wrap.large-screen .devices{grid-column:2;grid-row:1;overflow:auto;max-height:min(68vh,680px)}
     .wrap.large-screen .device-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-    @media(max-width:600px){.wrap.phone-portrait .stage{height: min(58vh,430px);min-height:280px}}
+    @media(max-width:420px){.wrap.phone-portrait .stage{height:clamp(260px,105vw,390px);min-height:260px}.wrap.phone-portrait .device-grid{grid-template-columns:1fr}}
   `;
   setConfig(t) {
     this.config = t ?? {};
@@ -619,14 +620,14 @@ class ls extends wr {
     return 8;
   }
   firstUpdated() {
-    this.updateDisplayMode(), window.addEventListener("resize", this.displayQueryHandler, { passive: !0 }), window.addEventListener("orientationchange", this.displayQueryHandler, { passive: !0 }), this.initScene();
+    this.updateDisplayMode(), this.layoutObserver = new ResizeObserver(() => this.updateDisplayMode()), this.layoutObserver.observe(this), window.addEventListener("resize", this.displayQueryHandler, { passive: !0 }), window.addEventListener("orientationchange", this.displayQueryHandler, { passive: !0 }), this.initScene();
   }
   updateDisplayMode() {
-    const t = window.innerWidth || document.documentElement.clientWidth, e = window.innerHeight || document.documentElement.clientHeight, n = t >= 900 ? "large-screen" : t > e ? "phone-landscape" : "phone-portrait";
-    n !== this.displayMode && (this.displayMode = n);
+    const e = this.getBoundingClientRect().width || this.clientWidth || window.innerWidth || document.documentElement.clientWidth, n = window.innerWidth > window.innerHeight, i = e >= 900 ? "large-screen" : e >= 560 && n ? "phone-landscape" : "phone-portrait";
+    i !== this.displayMode && (this.displayMode = i);
   }
   disconnectedCallback() {
-    super.disconnectedCallback(), cancelAnimationFrame(this.animationFrame), this.resizeObserver?.disconnect(), window.removeEventListener("resize", this.displayQueryHandler), window.removeEventListener("orientationchange", this.displayQueryHandler), this.controls?.dispose(), this.renderer?.dispose();
+    super.disconnectedCallback(), cancelAnimationFrame(this.animationFrame), this.resizeObserver?.disconnect(), this.layoutObserver?.disconnect(), window.removeEventListener("resize", this.displayQueryHandler), window.removeEventListener("orientationchange", this.displayQueryHandler), this.controls?.dispose(), this.renderer?.dispose();
   }
   async initScene() {
     if (this.sceneInitStarted) return;
