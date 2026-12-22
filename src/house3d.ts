@@ -236,7 +236,14 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   for(let i=0;i<12;i++)box(g,5.70,.13,7.96+i*.14,.045,1.36,.035,gateBars,'Szczebel bramy BFT');
   box(g,5.58,.05,7.72,.16,1.8,.14,gateFrame,'Słupek bramy');
   box(g,5.58,.05,9.58,.16,1.8,.14,gateFrame,'Słupek bramy');
-  box(g,5.43,.05,9.22,.25,.28,.34,materials.dark,'Napęd bramy BFT');
+  // Przeciwwaga bramy wysuwa się w prawo od światła wjazdu; brak widocznych kół jezdnych.
+  const counterShape=new THREE.Shape();
+  counterShape.moveTo(0,0);counterShape.lineTo(1.25,0);counterShape.lineTo(0,1.45);counterShape.closePath();
+  const counterweight=new THREE.Mesh(new THREE.ExtrudeGeometry(counterShape,{depth:.14,bevelEnabled:false}),gateFrame);
+  counterweight.rotation.y=Math.PI/2;counterweight.position.set(5.68,.05,10.88);
+  counterweight.castShadow=true;counterweight.receiveShadow=true;counterweight.name='Trójkątna przeciwwaga bramy BFT';g.add(counterweight);
+  // Napęd znajduje się za słupkiem, wewnątrz strefy przeciwwagi.
+  box(g,5.84,.04,9.72,.30,.28,.38,materials.dark,'Napęd bramy BFT Deimos');
 }
 function buildGroundFloor():THREE.Group {
   const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
