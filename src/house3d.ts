@@ -258,6 +258,9 @@ function buildGroundFloor():THREE.Group {
   box(g,1.15,.42,1.85,1.1,.16,.62,m.wood,'Stolik kawowy');
   box(g,3.25,.25,.55,.72,.48,2.0,m.wood,'Szafka RTV');
   box(g,3.18,.78,.85,.10,.78,1.15,m.dark,'Telewizor');
+  box(g,3.12,.62,1.02,.08,.10,.82,m.dark,'Soundbar');
+  box(g,3.36,.32,1.98,.22,.18,.22,m.dark,'AtlasCube');
+  box(g,3.35,.51,2.015,.012,.09,.15,new THREE.MeshStandardMaterial({color:0x172b32,emissive:0x153b49,emissiveIntensity:.3}),'Ekran AtlasCube');
   cylinder(g,.85,.0,3.2,.16,.04,m.dark);cylinder(g,.85,.04,3.2,.035,.68,m.metal);
   // Pokój młodego: łóżko, trzy regały LEGO, dwa biurka i lampki.
   bed(g,4.45,.35,1.35,2.05,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x557b79}));
