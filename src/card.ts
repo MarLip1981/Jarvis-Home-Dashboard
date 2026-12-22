@@ -156,7 +156,7 @@ export class JarvisHomeDashboard extends LitElement {
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.08;
       this.controls.minDistance = 7;
-      this.controls.maxDistance = 32;
+      this.controls.maxDistance = 45;
       this.controls.maxPolarAngle = Math.PI * 0.49;
       this.controls.target.set(6.25, 0, 6.25);
       this.scene.add(new THREE.HemisphereLight(0xffffff,0x77736a,2.1));
@@ -189,6 +189,8 @@ export class JarvisHomeDashboard extends LitElement {
     if (!rect.width || !rect.height) return;
     this.renderer.setSize(rect.width,rect.height,false);
     this.camera.aspect = rect.width/rect.height;
+    // Keep the entire plot visible in a narrow portrait card without shrinking desktop unnecessarily.
+    this.camera.fov = this.camera.aspect < 1.0 ? 44 : this.camera.aspect < 1.25 ? 41 : 38;
     this.camera.updateProjectionMatrix();
   }
 
