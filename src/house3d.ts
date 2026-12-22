@@ -68,6 +68,7 @@ function makeMaterials() {
     glass:new THREE.MeshPhysicalMaterial({color:C.glass,roughness:.18,metalness:.05,transparent:true,opacity:.48}),
     dark:new THREE.MeshStandardMaterial({color:C.dark,roughness:.8}),
     metal:new THREE.MeshStandardMaterial({color:C.metal,metalness:.72,roughness:.32}),
+    greenWall:new THREE.MeshStandardMaterial({color:0x456b56,roughness:.94}),
     grass:new THREE.MeshStandardMaterial({map:grassMap,roughness:1})
   };
 }
@@ -237,6 +238,17 @@ function buildGroundFloor():THREE.Group {
   // Okna z ramami i szybami.
   windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.15,m);windowZ(g,0,5.0,1.0,m);
   windowX(g,2.3,9.65,1.15,m);windowZ(g,8.4,4.55,1.25,m);
+  // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
+  const green=m.greenWall;
+  box(g,4.252,.05,0,.012,2.55,2.45,green,'Zielona ściana pokoju młodego');
+  box(g,4.252,.05,3.25,.012,2.55,.75,green,'Zielona ściana pokoju młodego');
+  box(g,8.298,.05,0,.012,2.55,4.0,green,'Zielona ściana pokoju młodego');
+  box(g,4.18,.05,3.918,.17,2.55,.012,green,'Zielona ściana pokoju młodego');
+  box(g,5.15,.05,3.918,3.23,2.55,.012,green,'Zielona ściana pokoju młodego');
+  box(g,4.18,.05,.072,1.27,2.55,.012,green,'Zielona ściana pokoju młodego');
+  box(g,6.6,.05,.072,1.78,2.55,.012,green,'Zielona ściana pokoju młodego');
+  box(g,5.45,.05,.072,1.15,.87,.012,green,'Zielona ściana pod oknem');
+  box(g,5.45,1.87,.072,1.15,.73,.012,green,'Zielona ściana nad oknem');
   // Salon: sofa, stolik, szafka RTV, telewizor i lampa.
   sofa(g,.35,.55,2.55,.92,new THREE.MeshStandardMaterial({color:0x8c877a,roughness:.9}));
   box(g,1.15,.42,1.85,1.1,.16,.62,m.wood,'Stolik kawowy');
