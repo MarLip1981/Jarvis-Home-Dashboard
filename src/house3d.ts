@@ -118,6 +118,16 @@ function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType
   for(const py of [.32,1.55]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),materials.metal);hinge.position.set(x+.035,py,z-.10);g.add(hinge);}
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),materials.metal);knob.position.set(x+width-.16,1.0,z+.03);g.add(knob);
 }
+function doorX(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
+  const doorMat=new THREE.MeshStandardMaterial({color:0x512b26,roughness:.72});
+  box(g,x,.05,z-.045,width,2.0,.08,doorMat,'Drzwi wejściowe');
+  box(g,x,0,z-.07,.07,2.05,.12,materials.trim);
+  box(g,x+width-.07,0,z-.07,.07,2.05,.12,materials.trim);
+  const panelMat=new THREE.MeshStandardMaterial({color:0x9a7350,roughness:.78});
+  for(const py of [.28,1.12])box(g,x+.13,py,z-.092,width-.26,.62,.025,panelMat,'Płycina drzwi wejściowych');
+  for(const py of [.32,1.55]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),materials.metal);hinge.position.set(x+.035,py,z-.10);g.add(hinge);}
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),materials.metal);knob.position.set(x+width-.16,1.0,z+.03);g.add(knob);
+}
 function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
   const doorMat=new THREE.MeshStandardMaterial({color:0x512b26,roughness:.72});
   box(g,x-.045,.05,z,.08,2.0,width,doorMat,'Drzwi wejściowe');
@@ -325,7 +335,7 @@ function buildGroundFloor():THREE.Group {
   wallZ(g,4.0,7.45,5.06,[[5.1,5.9]],m.plaster,m.trim);
   wallZ(g,7.45,9.65,2.2,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
-  // Drzwi wejściowe przeniesione na dolną ścianę holu zgodnie z rzutem.
+  doorX(g,2.3,9.65,1.15,m);
   doorInWallZ(g,4.18,2.45,.8,m);
   doorInWallZ(g,1.76,5.0,.8,m);
   doorInWallZ(g,5.06,5.1,.8,m);
