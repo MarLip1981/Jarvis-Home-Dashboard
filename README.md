@@ -36,7 +36,15 @@ Domyślnie przypisane są:
 - `boy-bedside` → `light.mlody_lampka_nocna`
 - `yard-main` → `light.podworko_oswietlenie_zewnetrzne_oswietlenie`
 
-Pozostałe punkty świetlne można przypisać przez `device_objects`. Karta korzysta z obiektu Home Assistant przekazywanego przez frontend i wywołuje natywne usługi `light.turn_on` / `light.turn_off`.
+Pozostałe punkty świetlne można przypisać przez `device_objects`. Aby lista urządzeń po wybraniu pokoju zawierała wyłącznie jego encje, przypisz je w `room_entities`. Kluczami są identyfikatory pomieszczeń z modelu (np. `salon`, `pokoj-mlodego`, `sypialnia`, `kuchnia`, `lazienka`, `spizarnia`, `hol`), a wartościami listy identyfikatorów encji:
+
+```yaml
+room_entities:
+  pokoj-mlodego:
+    - light.mlody_lampka_nocna
+```
+
+Lampka młodego jest przypisana domyślnie również bez tej sekcji. Pozostałe pokoje bez skonfigurowanej mapy celowo nie pokazują cudzych urządzeń. Widok **Cały dom** nadal pokazuje wszystkie encje uwzględnione w filtrze `entities`. Karta korzysta z obiektu Home Assistant przekazywanego przez frontend i wywołuje natywne usługi `light.turn_on` / `light.turn_off`.
 
 ## Funkcje modelu
 
