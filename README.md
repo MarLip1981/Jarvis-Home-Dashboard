@@ -36,7 +36,7 @@ Domyślnie przypisane są:
 - `boy-bedside` → `light.mlody_lampka_nocna`
 - `yard-main` → `light.podworko_oswietlenie_zewnetrzne_oswietlenie`
 
-Pozostałe punkty świetlne można przypisać przez `device_objects`. Aby lista urządzeń po wybraniu pokoju zawierała wyłącznie jego encje, przypisz je w `room_entities`. Kluczami są identyfikatory pomieszczeń z modelu (np. `salon`, `pokoj-mlodego`, `sypialnia`, `kuchnia`, `lazienka`, `spizarnia`, `hol`), a wartościami listy identyfikatorów encji:
+Pozostałe punkty świetlne można przypisać przez `device_objects`. Wbudowane klucze `boy-bedside`, `bedroom-lamp` i `living-room-lamp` są automatycznie przypisywane odpowiednio do pokoju młodego, sypialni i salonu. Dla innych urządzeń lub własnych przypisań użyj `room_entities`, które nadpisuje domyślną listę danego pokoju. Kluczami są identyfikatory pomieszczeń z modelu (np. `salon`, `pokoj-mlodego`, `sypialnia`, `kuchnia`, `lazienka`, `spizarnia`, `hol`), a wartościami listy identyfikatorów encji:
 
 ```yaml
 room_entities:
@@ -52,8 +52,8 @@ Lampka młodego jest przypisana domyślnie również bez tej sekcji. Pozostałe 
 - obracanie, przesuwanie i przybliżanie;
 - wybór pomieszczeń przez kliknięcie podłogi;
 - przełączanie parteru i piętra;
-- ściany zewnętrzne z teksturą cegły, podłogi drewniane i płytki;
-- okna, drzwi, wyposażenie, taras, ogród, podjazd i brama;
+- jasna elewacja tynkowana z ciemnym cokołem, drewniane podłogi i płytki;
+- okna, drzwi, wyposażenie, taras, ogród, podjazd, schodki wejściowe i brama przesuwna BFT;
 - klikalne punkty świetlne powiązane z encjami HA;
 - lista encji `light.*` jako dodatkowy sposób sterowania.
 
