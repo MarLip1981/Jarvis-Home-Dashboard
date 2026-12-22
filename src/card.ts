@@ -262,9 +262,15 @@ export class JarvisHomeDashboard extends LitElement {
     const selected = this.config.entities?.length ? new Set(this.config.entities) : null;
     let list=Object.values(this.hass.states).filter(e=>e.entity_id.startsWith('light.')&&(!selected||selected.has(e.entity_id)));
     if(this.selectedRoom!=='Cały dom'){
-      const mapped=this.config.room_entities?.[this.selectedRoom];
+      const roomId=Object.entries(ROOM_NAMES).find(([,name])=>name===this.selectedRoom)?.[0];
+      const defaultMapped=roomId==='pokoj-mlodego'
+        ? [this.config.device_objects?.['boy-bedside']??DEFAULT_DEVICE_ENTITIES['boy-bedside']]
+        : [];
+      const mapped=(roomId?this.config.room_entities?.[roomId]:undefined)
+        ?? this.config.room_entities?.[this.selectedRoom]
+        ?? defaultMapped;
       // Never leak devices from other rooms when a room has no explicit mapping.
-      if(!mapped?.length) return [];
+      if(!mapped.length) return [];
       list=list.filter(e=>mapped.includes(e.entity_id));
     }
     return list;
