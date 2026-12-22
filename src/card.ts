@@ -146,7 +146,7 @@ export class JarvisHomeDashboard extends LitElement {
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color('#d9dedb');
       this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-      this.camera.position.set(13, 14, 17);
+      this.camera.position.set(20, 21, 24);
       this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -158,7 +158,7 @@ export class JarvisHomeDashboard extends LitElement {
       this.controls.minDistance = 7;
       this.controls.maxDistance = 32;
       this.controls.maxPolarAngle = Math.PI * 0.49;
-      this.controls.target.set(4, 0, 4.5);
+      this.controls.target.set(6.25, 0, 6.25);
       this.scene.add(new THREE.HemisphereLight(0xffffff,0x77736a,2.1));
       const sun = new THREE.DirectionalLight(0xffffff,2.2);
       sun.position.set(-7,14,9);
