@@ -15,8 +15,8 @@ type FloorKey = 'parter' | 'pietro';
 const ROOM_NAMES: Record<string,string> = {
   salon:'Salon', 'pokoj-mlodego':'Pokój młodego', lazienka:'Łazienka',
   kuchnia:'Kuchnia', sypialnia:'Sypialnia', spizarnia:'Spiżarnia',
-  hol:'Hol wejściowy', 'pokoj-gora-lewy':'Pokój na piętrze',
-  'pokoj-gora-prawy':'Pokój na piętrze', 'lazienka-gora':'Łazienka na piętrze'
+  hol:'Hol wejściowy', 'pokoj-gora-lewy':'Pokój na piętrze 1',
+  'pokoj-gora-prawy':'Pokój na piętrze 2', 'lazienka-gora':'Łazienka na piętrze'
 };
 
 export class JarvisHomeDashboard extends LitElement {
@@ -278,7 +278,7 @@ export class JarvisHomeDashboard extends LitElement {
   }
 
   render() {
-    const rooms = this.config.rooms ?? ['Cały dom','Salon','Pokój młodego','Kuchnia','Łazienka','Sypialnia','Spiżarnia','Hol wejściowy'];
+    const rooms = this.config.rooms ?? (this.selectedFloor==='parter' ? ['Cały dom','Salon','Pokój młodego','Kuchnia','Łazienka','Sypialnia','Spiżarnia','Hol wejściowy'] : ['Cały dom','Pokój na piętrze 1','Pokój na piętrze 2','Łazienka na piętrze']);
     return html`<section class="wrap ${this.displayMode}" data-display-mode=${this.displayMode}>
       <div class="toolbar">
         <strong>${this.config.title??'Dom'}</strong>
@@ -297,7 +297,7 @@ export class JarvisHomeDashboard extends LitElement {
       <div class="devices">
         <div class="devices-title">${this.selectedRoom==='Cały dom'?'Światła w domu':'Światła · '+this.selectedRoom}</div>
         ${this.serviceError?html`<div class="error">${this.serviceError}</div>`:''}
-        ${this.lights.length?html`<div class="device-grid">${this.lights.map(e=>html`<button class="device ${e.state==='on'?'on':''}" @click=${()=>this.toggle(e)}><span>${e.state==='on'?'●':'○'}</span><span class="device-name">${String(e.attributes.friendly_name??e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>`:html`<div class="notice">${this.hass?'Brak encji light.* dla wybranego widoku.':'Oczekiwanie na dane Home Assistant.'}</div>`}
+        ${this.lights.length?html`<div class="device-grid">${this.lights.map(e=>html`<button class="device ${e.state==='on'?'on':''}" @click=${()=>this.toggle(e)}><span>${e.state==='on'?'●':'○'}</span><span class="device-name">${String(e.attributes.friendly_name??e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>`:html`<div class="notice">${!this.hass?'Oczekiwanie na dane Home Assistant.':this.selectedRoom!=='Cały dom'?'Brak przypisanych świateł dla tego pomieszczenia.':'Brak encji light.* dla wybranego widoku.'}</div>`}
       </div>
       </div>
     </section>`;
