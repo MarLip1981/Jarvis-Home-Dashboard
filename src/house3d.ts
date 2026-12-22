@@ -211,6 +211,17 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   box(g,4.65,-.02,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
   box(g,4.92,-.10,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
   box(g,5.19,-.18,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
+  // Daszek i metalowa poręcz wejściowa nawiązują do rzeczywistego wejścia.
+  const canopy=new THREE.MeshStandardMaterial({color:0x762d2b,roughness:.82});
+  box(g,4.62,2.38,7.72,1.05,.10,1.5,canopy,'Daszek nad wejściem');
+  const railStart=new THREE.Vector3(4.78,.86,7.96);
+  const railEnd=new THREE.Vector3(5.42,.34,7.96);
+  const railDir=railEnd.clone().sub(railStart);
+  const handrail=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,railDir.length(),10),materials.metal);
+  handrail.position.copy(railStart).add(railEnd).multiplyScalar(.5);
+  handrail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),railDir.normalize());g.add(handrail);
+  cylinder(g,4.80,.14,7.96,.025,.72,materials.metal);
+  cylinder(g,5.40,-.12,7.96,.025,.60,materials.metal);
   // Oprawa nad drzwiami: widoczna w modelu, ale bez przypisanego stanu HA.
   box(g,4.72,2.12,8.34,.10,.24,.28,materials.dark,'Lampa nad wejściem');
   const entryBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.55}));
