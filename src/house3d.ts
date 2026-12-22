@@ -248,7 +248,8 @@ function buildGroundFloor():THREE.Group {
   box(g,1.9,1.45,4.2,2.75,.42,.22,m.wood,'Szafki wiszące');
   box(g,2.6,1.88,4.25,1.25,.12,.12,m.metal,'Okap');
   // Sypialnia: łóżko 2x2 m, stoliki, komoda i ekran projektora.
-  bed(g,5.55,.45,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
+  // Bedroom starts at z=4.0; keep the 2x2 m bed fully inside its floor bounds.
+  bed(g,5.55,4.55,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
   box(g,7.75,.25,5.0,.48,.68,1.6,m.wood,'Komoda');
   box(g,5.05,1.2,4.1,2.8,.95,.04,m.trim,'Ekran projektora');
   box(g,5.1,.25,6.65,.42,.45,.42,m.wood,'Szafka nocna');
@@ -288,9 +289,7 @@ function buildUpperFloor():THREE.Group {
   wallX(g,4.18,8.38,3.95,[[5.0,5.8]],m.plaster,m.trim);
   wallZ(g,0,3.95,4.18,[[1.2,2.0]],m.plaster,m.trim);
   wallZ(g,3.2,6.4,1.76,[[4.1,4.8]],m.plaster,m.trim);
-  bed(g,.5,.75,1.8,1.9,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x8e9b90}));
-  bed(g,4.8,.8,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x8e9b90}));
-  shelf(g,3.25,.2,.65,2.4,2.1,m.wood);shelf(g,7.35,.2,.65,2.4,2.1,m.wood);
+  // Piętro jest w remoncie: pokazujemy wyłącznie pustą geometrię pomieszczeń.
   return g;
 }
 export function buildHouseModel(floor:FloorKey):THREE.Group {
