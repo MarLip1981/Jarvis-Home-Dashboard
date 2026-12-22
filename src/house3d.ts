@@ -69,12 +69,18 @@ function makeMaterials() {
     dark:new THREE.MeshStandardMaterial({color:C.dark,roughness:.8}),
     metal:new THREE.MeshStandardMaterial({color:C.metal,metalness:.72,roughness:.32}),
     greenWall:new THREE.MeshStandardMaterial({color:0x456b56,roughness:.94}),
+    exterior:new THREE.MeshStandardMaterial({color:0xd9d2b5,roughness:.96}),
     grass:new THREE.MeshStandardMaterial({map:grassMap,roughness:1})
   };
 }
-function box(g:THREE.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material,name='') {
+function box(g:THREE.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material|THREE.Material[],name='') {
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
   mesh.position.set(x+w/2,y+h/2,z+d/2); mesh.castShadow=true; mesh.receiveShadow=true; mesh.name=name; g.add(mesh); return mesh;
+}
+function pairedWallMaterials(outside:THREE.Material,inside:THREE.Material,outsideFace:number):THREE.Material[] {
+  const materials:THREE.Material[]=[inside,inside,inside,inside,inside,inside];
+  materials[outsideFace]=outside;
+  return materials;
 }
 function cylinder(g:THREE.Group,x:number,y:number,z:number,r:number,h:number,m:THREE.Material) {
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);
@@ -87,16 +93,18 @@ function label(g:THREE.Group,text:string,x:number,z:number) {
   const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.0,.5),material); mesh.rotation.x=-Math.PI/2; mesh.position.set(x,.025,z); g.add(mesh);
 }
-function wallX(g:THREE.Group,x1:number,x2:number,z:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material) {
+function wallX(g:THREE.Group,x1:number,x2:number,z:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material,inside?:THREE.Material,outsidePositive=false) {
+  const wallMat=inside?pairedWallMaterials(m,inside,outsidePositive?4:5):m;
   const sorted=[...openings].sort((a,b)=>a[0]-b[0]); let cursor=x1;
-  for(const [a,b] of sorted){if(a>cursor)box(g,cursor,0,z-WALL_T/2,a-cursor,WALL_H,WALL_T,m);cursor=Math.max(cursor,b);}
-  if(cursor<x2)box(g,cursor,0,z-WALL_T/2,x2-cursor,WALL_H,WALL_T,m);
+  for(const [a,b] of sorted){if(a>cursor)box(g,cursor,0,z-WALL_T/2,a-cursor,WALL_H,WALL_T,wallMat);cursor=Math.max(cursor,b);}
+  if(cursor<x2)box(g,cursor,0,z-WALL_T/2,x2-cursor,WALL_H,WALL_T,wallMat);
   for(const [a,b] of sorted){const w=b-a;box(g,a,0,z-WALL_T/2,.07,WALL_H,.08,trim);box(g,b-.07,0,z-WALL_T/2,.07,WALL_H,.08,trim);box(g,a,WALL_H-.12,z-WALL_T/2,w,.12,WALL_T,trim);}
 }
-function wallZ(g:THREE.Group,z1:number,z2:number,x:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material) {
+function wallZ(g:THREE.Group,z1:number,z2:number,x:number,openings:Array<[number,number]>,m:THREE.Material,trim:THREE.Material,inside?:THREE.Material,outsidePositive=false) {
+  const wallMat=inside?pairedWallMaterials(m,inside,outsidePositive?0:1):m;
   const sorted=[...openings].sort((a,b)=>a[0]-b[0]);let cursor=z1;
-  for(const [a,b] of sorted){if(a>cursor)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,a-cursor,m);cursor=Math.max(cursor,b);}
-  if(cursor<z2)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,z2-cursor,m);
+  for(const [a,b] of sorted){if(a>cursor)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,a-cursor,wallMat);cursor=Math.max(cursor,b);}
+  if(cursor<z2)box(g,x-WALL_T/2,0,cursor,WALL_T,WALL_H,z2-cursor,wallMat);
   for(const [a,b] of sorted){const w=b-a;box(g,x-WALL_T/2,0,a,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,0,b-.07,WALL_T,WALL_H,.07,trim);box(g,x-WALL_T/2,WALL_H-.12,a,WALL_T,.12,w,trim);}
 }
 function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
@@ -214,11 +222,11 @@ function buildGroundFloor():THREE.Group {
   ];
   rooms.forEach(r=>makeFloor(g,r,m));
   // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
-  wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.brick,m.trim);
-  wallZ(g,0,9.65,0,[[5.0,6.0]],m.brick,m.trim);
-  wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.brick,m.trim);
-  wallX(g,0,4.65,9.65,[[2.3,3.45]],m.brick,m.trim);
-  wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.brick,m.trim);
+  wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.exterior,m.trim,m.plaster);
+  wallZ(g,0,9.65,0,[[5.0,6.0]],m.exterior,m.trim,m.plaster);
+  wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.exterior,m.trim,m.plaster,true);
+  wallX(g,0,4.65,9.65,[[2.3,3.45]],m.exterior,m.trim,m.plaster,true);
+  wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.65,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
   wallX(g,0,8.38,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
@@ -319,8 +327,8 @@ function buildUpperFloor():THREE.Group {
     {id:'lazienka-gora',name:'Łazienka na piętrze',x:0,z:3.2,w:1.76,d:3.2,color:0x9d9a8b,kind:'tile'}
   ];
   rooms.forEach(r=>makeFloor(g,r,m));
-  wallX(g,0,8.38,0,[[1.0,2.0]],m.brick,m.trim);
-  wallZ(g,0,3.2,0,[],m.brick,m.trim);wallZ(g,0,3.95,8.38,[],m.brick,m.trim);
+  wallX(g,0,8.38,0,[[1.0,2.0]],m.exterior,m.trim,m.plaster);
+  wallZ(g,0,3.2,0,[],m.exterior,m.trim,m.plaster);wallZ(g,0,3.95,8.38,[],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.18,3.2,[[.8,1.55]],m.plaster,m.trim);
   wallX(g,4.18,8.38,3.95,[[5.0,5.8]],m.plaster,m.trim);
   wallZ(g,0,3.95,4.18,[[1.2,2.0]],m.plaster,m.trim);
