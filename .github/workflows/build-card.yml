@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Only the newest main build may publish generated JS; avoid concurrent asset rebases.
+concurrency:
+  group: dashboard-card-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
