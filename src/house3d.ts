@@ -226,11 +226,17 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   box(g,4.72,2.12,8.34,.10,.24,.28,materials.dark,'Lampa nad wejściem');
   const entryBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.55}));
   entryBulb.position.set(4.79,2.18,8.48);g.add(entryBulb);
-  // Brama przesuwna równoległa do prawej ściany holu.
-  box(g,5.72,.05,7.85,.10,1.55,1.75,materials.metal,'Brama przesuwna');
-  for(let i=0;i<12;i++)box(g,5.70,.08,7.9+i*.14,.12,1.48,.035,materials.dark);
-  box(g,5.58,.05,7.72,.16,1.8,.14,materials.dark,'Słupek bramy');
-  box(g,5.58,.05,9.58,.16,1.8,.14,materials.dark,'Słupek bramy');
+  // Brama przesuwna BFT: zielona rama i bordowe pionowe wypełnienie jak na zdjęciach.
+  const gateFrame=new THREE.MeshStandardMaterial({color:0x326b62,metalness:.55,roughness:.5});
+  const gateBars=new THREE.MeshStandardMaterial({color:0x63302c,metalness:.42,roughness:.58});
+  box(g,5.68,.05,7.85,.08,.08,1.75,gateFrame,'Dolna rama bramy BFT');
+  box(g,5.68,1.52,7.85,.08,.08,1.75,gateFrame,'Górna rama bramy BFT');
+  box(g,5.68,.05,7.85,.08,1.55,.08,gateFrame,'Rama bramy BFT');
+  box(g,5.68,.05,9.52,.08,1.55,.08,gateFrame,'Rama bramy BFT');
+  for(let i=0;i<12;i++)box(g,5.70,.13,7.96+i*.14,.045,1.36,.035,gateBars,'Szczebel bramy BFT');
+  box(g,5.58,.05,7.72,.16,1.8,.14,gateFrame,'Słupek bramy');
+  box(g,5.58,.05,9.58,.16,1.8,.14,gateFrame,'Słupek bramy');
+  box(g,5.43,.05,9.22,.25,.28,.34,materials.dark,'Napęd bramy BFT');
 }
 function buildGroundFloor():THREE.Group {
   const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
