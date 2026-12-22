@@ -70,6 +70,7 @@ function makeMaterials() {
     metal:new THREE.MeshStandardMaterial({color:C.metal,metalness:.72,roughness:.32}),
     greenWall:new THREE.MeshStandardMaterial({color:0x456b56,roughness:.94}),
     exterior:new THREE.MeshStandardMaterial({color:0xd9d2b5,roughness:.96}),
+    windowFrame:new THREE.MeshStandardMaterial({color:0x4b2d28,roughness:.58,metalness:.08}),
     grass:new THREE.MeshStandardMaterial({map:grassMap,roughness:1})
   };
 }
@@ -118,7 +119,7 @@ function doorZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),materials.metal);knob.position.set(x+width-.16,1.0,z+.03);g.add(knob);
 }
 function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:ReturnType<typeof makeMaterials>) {
-  const doorMat=new THREE.MeshStandardMaterial({color:0x76513b,roughness:.72});
+  const doorMat=new THREE.MeshStandardMaterial({color:0x512b26,roughness:.72});
   box(g,x-.045,.05,z,.08,2.0,width,doorMat,'Drzwi wejściowe');
   box(g,x-.07,0,z,.12,2.05,.07,materials.trim);box(g,x-.07,0,z+width-.07,.12,2.05,.07,materials.trim);
   const panelMat=new THREE.MeshStandardMaterial({color:0x9a7350,roughness:.78});
@@ -132,10 +133,10 @@ function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<t
   // Keep the masonry below the sill and above the lintel: a window is not a full-height gap.
   box(g,x,0,z-WALL_T/2,w,y,WALL_T,masonry,'Mur pod oknem');
   box(g,x,y+h,z-WALL_T/2,w,WALL_H-y-h,WALL_T,masonry,'Nadproże okna');
-  box(g,x,y,z-.045,w,.07,.10,materials.trim);box(g,x,y+h-.07,z-.045,w,.07,.10,materials.trim);
-  box(g,x,y,z-.045,.07,h,.10,materials.trim);box(g,x+w-.07,y,z-.045,.07,h,.10,materials.trim);
+  box(g,x,y,z-.045,w,.07,.10,materials.windowFrame);box(g,x,y+h-.07,z-.045,w,.07,.10,materials.windowFrame);
+  box(g,x,y,z-.045,.07,h,.10,materials.windowFrame);box(g,x+w-.07,y,z-.045,.07,h,.10,materials.windowFrame);
   box(g,x+.07,y+.07,z-.018,w-.14,h-.14,.035,materials.glass,'Okno');
-  box(g,x+w/2-.025,y+.07,z-.055,.05,h-.14,.06,materials.trim);
+  box(g,x+w/2-.025,y+.07,z-.055,.05,h-.14,.06,materials.windowFrame);
 }
 function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<typeof makeMaterials>,outsidePositive=false) {
   const y=.92,w=.10,h=.95;
@@ -143,8 +144,8 @@ function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<t
   // Masonry sill and lintel preserve the actual window opening proportions.
   box(g,x-WALL_T/2,0,z,WALL_T,y,d,masonry,'Mur pod oknem');
   box(g,x-WALL_T/2,y+h,z,WALL_T,WALL_H-y-h,d,masonry,'Nadproże okna');
-  box(g,x-.045,y,z,w,.07,d,materials.trim);box(g,x-.045,y+h-.07,z,w,.07,d,materials.trim);
-  box(g,x-.045,y,z,.10,h,.07,materials.trim);box(g,x-.045,y,z+d-.07,.10,h,.07,materials.trim);
+  box(g,x-.045,y,z,w,.07,d,materials.windowFrame);box(g,x-.045,y+h-.07,z,w,.07,d,materials.windowFrame);
+  box(g,x-.045,y,z,.10,h,.07,materials.windowFrame);box(g,x-.045,y,z+d-.07,.10,h,.07,materials.windowFrame);
   box(g,x-.018,y+.07,z+.07,.035,h-.14,d-.14,materials.glass,'Okno');
 }
 function sofa(g:THREE.Group,x:number,z:number,w:number,d:number,m:THREE.Material) {
@@ -183,6 +184,15 @@ function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof
   bulb.position.set(x,.28,z);bulb.userData.deviceKey=deviceKey;bulb.name=deviceKey;g.add(bulb);
 }
 function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
+  // Ciemniejszy cokół i rynny odwzorowują detale widoczne na zdjęciach elewacji.
+  const plinth=new THREE.MeshStandardMaterial({color:0x59483f,roughness:.96});
+  box(g,0,-.02,-.10,8.38,.42,.03,plinth,'Cokół elewacji');
+  box(g,-.10,-.02,0,.03,.42,9.65,plinth,'Cokół elewacji');
+  box(g,8.45,-.02,0,.03,.42,7.45,plinth,'Cokół elewacji');
+  box(g,0,-.02,9.72,4.65,.42,.03,plinth,'Cokół elewacji');
+  box(g,4.72,-.02,7.45,.03,.42,2.2,plinth,'Cokół elewacji');
+  cylinder(g,-.09,0,.2,.035,2.65,materials.windowFrame);
+  cylinder(g,8.47,0,.2,.035,2.65,materials.windowFrame);
   // Taras w górnej lewej części rzutu.
   box(g,-3.0,-.14,-1.45,2.75,.16,2.25,materials.wood,'Taras');
   for(let i=0;i<4;i++)box(g,-3+i*.88,-.04,-1.42,.035,.03,2.18,materials.trim);
