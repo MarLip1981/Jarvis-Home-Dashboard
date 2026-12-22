@@ -184,8 +184,25 @@ function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof
   bulb.position.set(x,.28,z);bulb.userData.deviceKey=deviceKey;bulb.name=deviceKey;g.add(bulb);
 }
 function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
-  // Ciemniejszy cokół i rynny odwzorowują detale widoczne na zdjęciach elewacji.
   const plinth=new THREE.MeshStandardMaterial({color:0x59483f,roughness:.96});
+  const gateFrame=new THREE.MeshStandardMaterial({color:0x326b62,metalness:.55,roughness:.5});
+  const gateBars=new THREE.MeshStandardMaterial({color:0x63302c,metalness:.42,roughness:.58});
+  const fenceAlongX=(x1:number,x2:number,z:number)=>{
+    const length=x2-x1;
+    box(g,x1,.22,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
+    box(g,x1,1.30,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
+    for(let x=x1+.12;x<x2-.05;x+=.16)box(g,x,.29,z-.025,.035,1.01,.05,gateBars,'Pręt ogrodzenia');
+    for(let x=x1;x<=x2+.01;x+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
+  };
+  const fenceAlongZ=(x:number,z1:number,z2:number)=>{
+    const length=z2-z1;
+    box(g,x-.04,.22,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
+    box(g,x-.04,1.30,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
+    for(let z=z1+.12;z<z2-.05;z+=.16)box(g,x-.025,.29,z,.05,1.01,.035,gateBars,'Pręt ogrodzenia');
+    for(let z=z1;z<=z2+.01;z+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
+  };
+
+  // Cokół, rynny i elewacja są odtworzone z fotografii domu.
   box(g,0,-.02,-.10,8.38,.42,.03,plinth,'Cokół elewacji');
   box(g,-.10,-.02,0,.03,.42,9.65,plinth,'Cokół elewacji');
   box(g,8.45,-.02,0,.03,.42,7.45,plinth,'Cokół elewacji');
@@ -193,57 +210,80 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   box(g,4.72,-.02,7.45,.03,.42,2.2,plinth,'Cokół elewacji');
   cylinder(g,-.09,0,.2,.035,2.65,materials.windowFrame);
   cylinder(g,8.47,0,.2,.035,2.65,materials.windowFrame);
-  // Taras w górnej lewej części rzutu.
-  box(g,-3.0,-.14,-1.45,2.75,.16,2.25,materials.wood,'Taras');
-  for(let i=0;i<4;i++)box(g,-3+i*.88,-.04,-1.42,.035,.03,2.18,materials.trim);
-  // Pergola and dining table.
-  for(const [x,z] of [[-2.85,-1.25],[-.4,-1.25],[-2.85,.65],[-.4,.65]] as number[][])box(g,x,.02,z,.10,2.35,.10,materials.wood);
-  box(g,-2.9,2.28,-1.3,2.6,.12,.10,materials.wood);box(g,-2.9,2.28,.55,2.6,.12,.10,materials.wood);
-  for(let i=0;i<9;i++)box(g,-2.85+i*.30,2.36,-1.3,.045,.08,2.0,materials.wood);
-  box(g,-2.2,.72,-.55,1.1,.08,.65,materials.dark,'Stół tarasowy');
-  for(const [x,z] of [[-2.5,-.95],[-1.0,-.95],[-2.5,.1],[-1.0,.1]] as number[][]){box(g,x,.08,z,.42,.38,.42,materials.wood);box(g,x,.45,z,.42,.06,.42,materials.wood);}
-  // Trawnik i żwirowy podjazd, prowadzony przy ścianie holu/spiżarni.
-  box(g,-2,-.18,2.0,1.55,.18,5.4,materials.grass,'Ogród');
+
+  // Działka: dom leży bliżej zachodniej granicy, ogród rozciąga się na wschód i południe.
+  box(g,-3,-.18,0,3,.18,9.65,materials.grass,'Zachodni pas ogrodu');
+  box(g,8.5,-.18,0,6.8,.18,7.45,materials.grass,'Ogród wschodni');
+  box(g,0,-.18,9.65,15.5,.18,5.35,materials.grass,'Ogród południowy');
+
+  // Taras po wschodniej stronie domu, z pergolą i zestawem wypoczynkowym.
+  box(g,9.0,-.14,.55,2.75,.16,2.25,materials.wood,'Taras');
+  for(let i=0;i<4;i++)box(g,9.0+i*.88,-.04,.58,.035,.03,2.18,materials.trim);
+  for(const [x,z] of [[9.15,.72],[11.5,.72],[9.15,2.55],[11.5,2.55]] as number[][])box(g,x,.02,z,.10,2.35,.10,materials.wood);
+  box(g,9.1,2.28,.68,2.6,.12,.10,materials.wood);box(g,9.1,2.28,2.45,2.6,.12,.10,materials.wood);
+  for(let i=0;i<9;i++)box(g,9.15+i*.30,2.36,.68,.045,.08,2.0,materials.wood);
+  box(g,9.8,.72,1.45,1.1,.08,.65,materials.dark,'Stół tarasowy');
+  for(const [x,z] of [[9.5,.95],[11.0,.95],[9.5,2.0],[11.0,2.0]] as number[][]){box(g,x,.08,z,.42,.38,.42,materials.wood);box(g,x,.45,z,.42,.06,.42,materials.wood);}
+
+  // Podjazd biegnie od drzwi wejściowych wzdłuż ściany holu do bramy od strony ulicy.
   const driveMat=new THREE.MeshStandardMaterial({color:0x8a8982,roughness:1});
-  box(g,5.65,-.16,5.6,2.0,.16,5.2,driveMat,'Podjazd');
-  // Schodki wejściowe po zewnętrznej stronie drzwi w ścianie holu.
+  box(g,4.65,-.16,7.45,10.85,.16,3.15,driveMat,'Podjazd');
+
+  // Schodki, daszek i poręcz przy drzwiach wejściowych.
   const stepMat=new THREE.MeshStandardMaterial({color:0x858985,roughness:.94});
   box(g,4.65,-.02,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
   box(g,4.92,-.10,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
   box(g,5.19,-.18,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
-  // Daszek i metalowa poręcz wejściowa nawiązują do rzeczywistego wejścia.
   const canopy=new THREE.MeshStandardMaterial({color:0x762d2b,roughness:.82});
   box(g,4.62,2.38,7.72,1.05,.10,1.5,canopy,'Daszek nad wejściem');
-  const railStart=new THREE.Vector3(4.78,.86,7.96);
-  const railEnd=new THREE.Vector3(5.42,.34,7.96);
+  const railStart=new THREE.Vector3(4.78,.86,7.96),railEnd=new THREE.Vector3(5.42,.34,7.96);
   const railDir=railEnd.clone().sub(railStart);
   const handrail=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,railDir.length(),10),materials.metal);
   handrail.position.copy(railStart).add(railEnd).multiplyScalar(.5);
   handrail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),railDir.normalize());g.add(handrail);
-  cylinder(g,4.80,.14,7.96,.025,.72,materials.metal);
-  cylinder(g,5.40,-.12,7.96,.025,.60,materials.metal);
-  // Oprawa nad drzwiami: widoczna w modelu, ale bez przypisanego stanu HA.
+  cylinder(g,4.80,.14,7.96,.025,.72,materials.metal);cylinder(g,5.40,-.12,7.96,.025,.60,materials.metal);
   box(g,4.72,2.12,8.34,.10,.24,.28,materials.dark,'Lampa nad wejściem');
   const entryBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.55}));
   entryBulb.position.set(4.79,2.18,8.48);g.add(entryBulb);
-  // Brama przesuwna BFT: zielona rama i bordowe pionowe wypełnienie jak na zdjęciach.
-  const gateFrame=new THREE.MeshStandardMaterial({color:0x326b62,metalness:.55,roughness:.5});
-  const gateBars=new THREE.MeshStandardMaterial({color:0x63302c,metalness:.42,roughness:.58});
-  box(g,5.68,.05,7.85,.08,.08,1.75,gateFrame,'Dolna rama bramy BFT');
-  box(g,5.68,1.52,7.85,.08,.08,1.75,gateFrame,'Górna rama bramy BFT');
-  box(g,5.68,.05,7.85,.08,1.55,.08,gateFrame,'Rama bramy BFT');
-  box(g,5.68,.05,9.52,.08,1.55,.08,gateFrame,'Rama bramy BFT');
-  for(let i=0;i<12;i++)box(g,5.70,.13,7.96+i*.14,.045,1.36,.035,gateBars,'Szczebel bramy BFT');
-  box(g,5.58,.05,7.72,.16,1.8,.14,gateFrame,'Słupek bramy');
-  box(g,5.58,.05,9.58,.16,1.8,.14,gateFrame,'Słupek bramy');
-  // Przeciwwaga bramy wysuwa się w prawo od światła wjazdu; brak widocznych kół jezdnych.
+
+  // Dwie lampy tylne i tarasowe współdzielą encję oświetlenia zewnętrznego.
+  const wallLamp=(z:number)=>{
+    box(g,8.44,2.0,z-.12,.10,.20,.24,materials.dark,'Lampa zewnętrzna');
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.10,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
+    bulb.position.set(8.57,2.10,z);bulb.userData.deviceKey='yard-main';bulb.name='yard-main';g.add(bulb);
+  };
+  wallLamp(1.55);wallLamp(5.95);
+  // Lampa analogowa na górnej ścianie pozostaje bez deviceKey i bez fałszywego stanu HA.
+  box(g,5.9,2.02,-.12,.10,.18,.22,materials.dark,'Lampa analogowa');
+  const analogBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.25}));
+  analogBulb.position.set(6.03,2.10,-.16);g.add(analogBulb);
+  // Boczna oprawa jest widoczna, ale nie otrzymuje niepotwierdzonego przypisania HA.
+  box(g,3.1,2.02,9.72,.10,.18,.22,materials.dark,'Lampa boczna');
+  const sideBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.25}));
+  sideBulb.position.set(3.23,2.10,9.86);g.add(sideBulb);
+
+  // Ogrodzenie całej posesji; wschodni odcinek pozostawia światło wjazdu dla bramy.
+  fenceAlongX(-3,15.5,-2.5);
+  fenceAlongX(-3,15.5,15.0);
+  fenceAlongZ(-3,-2.5,15.0);
+  fenceAlongZ(15.5,-2.5,7.0);
+  fenceAlongZ(15.5,12.1,15.0);
+
+  // Brama przesuwna BFT: zielona rama, bordowe wypełnienie, przeciwwaga i napęd.
+  box(g,15.46,.05,7.0,.08,.08,3.6,gateFrame,'Dolna rama bramy BFT');
+  box(g,15.46,1.52,7.0,.08,.08,3.6,gateFrame,'Górna rama bramy BFT');
+  box(g,15.46,.05,7.0,.08,1.55,.08,gateFrame,'Rama bramy BFT');
+  box(g,15.46,.05,10.52,.08,1.55,.08,gateFrame,'Rama bramy BFT');
+  for(let i=0;i<22;i++)box(g,15.48,.13,7.12+i*.16,.045,1.36,.035,gateBars,'Szczebel bramy BFT');
+  box(g,15.36,.05,6.87,.16,1.8,.14,gateFrame,'Słupek bramy');
+  box(g,15.36,.05,10.53,.16,1.8,.14,gateFrame,'Słupek bramy');
+  // Z perspektywy podwórka skrzydło otwiera się w prawo; przeciwwaga przesuwa się wzdłuż ogrodzenia.
   const counterShape=new THREE.Shape();
-  counterShape.moveTo(0,0);counterShape.lineTo(1.25,0);counterShape.lineTo(0,1.45);counterShape.closePath();
+  counterShape.moveTo(0,0);counterShape.lineTo(1.5,0);counterShape.lineTo(0,1.45);counterShape.closePath();
   const counterweight=new THREE.Mesh(new THREE.ExtrudeGeometry(counterShape,{depth:.14,bevelEnabled:false}),gateFrame);
-  counterweight.rotation.y=Math.PI/2;counterweight.position.set(5.68,.05,10.88);
+  counterweight.rotation.y=Math.PI/2;counterweight.position.set(15.46,.05,12.02);
   counterweight.castShadow=true;counterweight.receiveShadow=true;counterweight.name='Trójkątna przeciwwaga bramy BFT';g.add(counterweight);
-  // Napęd znajduje się za słupkiem, wewnątrz strefy przeciwwagi.
-  box(g,5.84,.04,9.72,.30,.28,.38,materials.dark,'Napęd bramy BFT Deimos');
+  box(g,15.62,.04,10.62,.30,.28,.38,materials.dark,'Napęd bramy BFT Deimos');
 }
 function buildGroundFloor():THREE.Group {
   const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
@@ -281,7 +321,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
   windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowZ(g,0,5.0,1.0,m);
-  windowX(g,2.3,9.65,1.15,m);windowZ(g,8.4,4.55,1.25,m);
+  windowX(g,2.3,9.65,1.15,m,1.0,true);windowZ(g,8.38,4.55,1.25,m,true);
   // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
   const green=m.greenWall;
   box(g,4.252,.05,0,.012,2.55,2.45,green,'Zielona ściana pokoju młodego');
@@ -336,8 +376,6 @@ function buildGroundFloor():THREE.Group {
   addLighting(g,5.3,6.9,m,'bedroom-lamp');
   addLighting(g,5.95,3.05,m,'boy-bedside');
   addLighting(g,2.9,2.1,m,'living-room-lamp');
-  const yardBulb=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
-  yardBulb.position.set(5.52,2.05,9.25);yardBulb.userData.deviceKey='yard-main';yardBulb.name='yard-main';g.add(yardBulb);
   // Łazienka: wanna, umywalka, WC i prysznic.
   box(g,.18,.12,4.25,1.35,.48,1.15,m.trim,'Wanna');
   box(g,.35,.62,4.35,1.0,.08,.95,m.glass);
