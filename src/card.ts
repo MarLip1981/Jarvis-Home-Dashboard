@@ -10,6 +10,11 @@ const DEFAULT_DEVICE_ENTITIES: Record<string,string> = {
   'boy-bedside':'light.mlody_lampka_nocna',
   'yard-main':'light.podworko_oswietlenie_zewnetrzne_oswietlenie'
 };
+const DEVICE_ROOMS: Record<string,string> = {
+  'boy-bedside':'pokoj-mlodego',
+  'bedroom-lamp':'sypialnia',
+  'living-room-lamp':'salon'
+};
 type FloorKey = 'parter' | 'pietro';
 
 const ROOM_NAMES: Record<string,string> = {
@@ -263,9 +268,10 @@ export class JarvisHomeDashboard extends LitElement {
     let list=Object.values(this.hass.states).filter(e=>e.entity_id.startsWith('light.')&&(!selected||selected.has(e.entity_id)));
     if(this.selectedRoom!=='Cały dom'){
       const roomId=Object.entries(ROOM_NAMES).find(([,name])=>name===this.selectedRoom)?.[0];
-      const defaultMapped=roomId==='pokoj-mlodego'
-        ? [this.config.device_objects?.['boy-bedside']??DEFAULT_DEVICE_ENTITIES['boy-bedside']]
-        : [];
+      const assignedDevices={...DEFAULT_DEVICE_ENTITIES,...this.config.device_objects};
+      const defaultMapped=Object.entries(assignedDevices)
+        .filter(([key])=>DEVICE_ROOMS[key]===roomId)
+        .map(([,entityId])=>entityId);
       const mapped=(roomId?this.config.room_entities?.[roomId]:undefined)
         ?? this.config.room_entities?.[this.selectedRoom]
         ?? defaultMapped;
