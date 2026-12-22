@@ -214,7 +214,7 @@ function buildGroundFloor():THREE.Group {
   ];
   rooms.forEach(r=>makeFloor(g,r,m));
   // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
-  wallX(g,0,8.38,0,[[1.0,2.0],[5.3,6.6]],m.brick,m.trim);
+  wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.brick,m.trim);
   wallZ(g,0,9.65,0,[[5.0,6.0]],m.brick,m.trim);
   wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.brick,m.trim);
   wallX(g,0,4.65,9.65,[[2.3,3.45]],m.brick,m.trim);
@@ -236,7 +236,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
-  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.15,m);windowZ(g,0,5.0,1.0,m);
+  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowZ(g,0,5.0,1.0,m);
   windowX(g,2.3,9.65,1.15,m);windowZ(g,8.4,4.55,1.25,m);
   // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
   const green=m.greenWall;
@@ -246,9 +246,13 @@ function buildGroundFloor():THREE.Group {
   box(g,4.18,.05,3.918,.17,2.55,.012,green,'Zielona ściana pokoju młodego');
   box(g,5.15,.05,3.918,3.23,2.55,.012,green,'Zielona ściana pokoju młodego');
   box(g,4.18,.05,.072,1.27,2.55,.012,green,'Zielona ściana pokoju młodego');
-  box(g,6.6,.05,.072,1.78,2.55,.012,green,'Zielona ściana pokoju młodego');
-  box(g,5.45,.05,.072,1.15,.87,.012,green,'Zielona ściana pod oknem');
-  box(g,5.45,1.87,.072,1.15,.73,.012,green,'Zielona ściana nad oknem');
+  box(g,7.05,.05,.072,1.33,2.55,.012,green,'Zielona ściana pokoju młodego');
+  box(g,5.45,.05,.072,1.6,.87,.012,green,'Zielona ściana pod oknem');
+  box(g,5.45,1.87,.072,1.6,.73,.012,green,'Zielona ściana nad oknem');
+  const ledCase=new THREE.MeshStandardMaterial({color:0x303638,metalness:.45,roughness:.5});
+  const ledGlow=new THREE.MeshStandardMaterial({color:0xe8f7df,emissive:0xc9f5a8,emissiveIntensity:.35});
+  box(g,5.45,2.43,.09,1.6,.035,.035,ledCase,'Profil LED nad oknem');
+  box(g,5.47,2.45,.11,1.56,.012,.012,ledGlow,'Taśma LED nad oknem');
   // Salon: sofa, stolik, szafka RTV, telewizor i lampa.
   sofa(g,.35,.55,2.55,.92,new THREE.MeshStandardMaterial({color:0x8c877a,roughness:.9}));
   box(g,1.15,.42,1.85,1.1,.16,.62,m.wood,'Stolik kawowy');
@@ -259,7 +263,15 @@ function buildGroundFloor():THREE.Group {
   bed(g,4.45,.35,1.35,2.05,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x557b79}));
   shelf(g,7.75,.25,.48,2.9,2.15,m.wood);shelf(g,7.18,.25,.48,2.9,2.15,m.wood);shelf(g,6.61,.25,.48,2.9,2.15,m.wood);
   desk(g,4.45,2.75,1.45,.65,m.wood);desk(g,6.05,2.75,1.55,.65,m.wood);
-  for(const x of [5.15,6.8]){box(g,x,.8,2.9,.05,.05,.05,m.metal);cylinder(g,x,.85,2.92,.025,.5,m.metal);}
+  for(const x of [5.15,6.8]){
+    cylinder(g,x,.80,2.96,.07,.025,m.dark);
+    const lower=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.38,8),m.metal);
+    lower.position.set(x-.07,1.00,2.96);lower.rotation.z=-.38;g.add(lower);
+    const upper=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.28,8),m.metal);
+    upper.position.set(x+.07,1.19,2.96);upper.rotation.z=.52;g.add(upper);
+    const shade=new THREE.Mesh(new THREE.ConeGeometry(.11,.13,12),m.trim);
+    shade.position.set(x+.17,1.31,2.96);shade.rotation.z=Math.PI;g.add(shade);
+  }
   // Kuchnia: zabudowa, blat, płyta gazowa, zlew, lodówka i okap.
   box(g,1.9,.15,4.2,2.75,.82,.62,m.wood,'Szafki kuchenne');
   box(g,1.9,.97,4.16,2.75,.08,.68,m.trim,'Blat kuchenny');
