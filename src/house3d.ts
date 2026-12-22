@@ -316,7 +316,7 @@ function buildGroundFloor():THREE.Group {
   wallZ(g,0,9.65,0,[[5.0,6.0]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.65,9.65,[[2.3,3.45]],m.exterior,m.trim,m.plaster,true);
-  wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.exterior,m.trim,m.plaster,true);
+  wallZ(g,7.45,9.65,4.65,[],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.65,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
   wallX(g,0,8.38,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
@@ -325,7 +325,7 @@ function buildGroundFloor():THREE.Group {
   wallZ(g,4.0,7.45,5.06,[[5.1,5.9]],m.plaster,m.trim);
   wallZ(g,7.45,9.65,2.2,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
-  doorInWallZ(g,4.65,8.0,.95,m);
+  // Drzwi wejściowe przeniesione na dolną ścianę holu zgodnie z rzutem.
   doorInWallZ(g,4.18,2.45,.8,m);
   doorInWallZ(g,1.76,5.0,.8,m);
   doorInWallZ(g,5.06,5.1,.8,m);
@@ -335,7 +335,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
   windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowZ(g,0,5.0,1.0,m);
-  windowX(g,2.3,9.65,1.15,m,1.0,true);windowZ(g,8.38,4.55,1.25,m,true);
+  windowZ(g,8.38,4.55,1.25,m,true);
   // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
   const green=m.greenWall;
   box(g,4.252,.05,0,.012,2.55,2.45,green,'Zielona ściana pokoju młodego');
@@ -411,7 +411,7 @@ function buildGroundFloor():THREE.Group {
   for(let i=0;i<4;i++)cylinder(g,3.85+i*.22,.95,7.72,.035,.32,m.metal);
   // Schody w salonie — zgodnie z obecnym, a nie przyszłym układem.
   for(let i=0;i<8;i++)box(g,.15+i*.24,.12+i*.22,3.25,.24,.18, .9,m.wood,'Stopień schodów');
-  addExterior(g,m);
+  // Brak elementów działki do czasu poprawnego ustawienia frontu i tyłu domu.
   return g;
 }
 function buildUpperFloor():THREE.Group {
