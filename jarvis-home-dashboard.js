@@ -545,8 +545,8 @@ const Fm = {
   sypialnia: "Sypialnia",
   spizarnia: "Spiżarnia",
   hol: "Hol wejściowy",
-  "pokoj-gora-lewy": "Pokój na piętrze",
-  "pokoj-gora-prawy": "Pokój na piętrze",
+  "pokoj-gora-lewy": "Pokój na piętrze 1",
+  "pokoj-gora-prawy": "Pokój na piętrze 2",
   "lazienka-gora": "Łazienka na piętrze"
 };
 class ls extends wr {
@@ -727,7 +727,7 @@ class ls extends wr {
     }
   }
   render() {
-    const t = this.config.rooms ?? ["Cały dom", "Salon", "Pokój młodego", "Kuchnia", "Łazienka", "Sypialnia", "Spiżarnia", "Hol wejściowy"];
+    const t = this.config.rooms ?? (this.selectedFloor === "parter" ? ["Cały dom", "Salon", "Pokój młodego", "Kuchnia", "Łazienka", "Sypialnia", "Spiżarnia", "Hol wejściowy"] : ["Cały dom", "Pokój na piętrze 1", "Pokój na piętrze 2", "Łazienka na piętrze"]);
     return Ri`<section class="wrap ${this.displayMode}" data-display-mode=${this.displayMode}>
       <div class="toolbar">
         <strong>${this.config.title ?? "Dom"}</strong>
@@ -748,7 +748,7 @@ class ls extends wr {
       <div class="devices">
         <div class="devices-title">${this.selectedRoom === "Cały dom" ? "Światła w domu" : "Światła · " + this.selectedRoom}</div>
         ${this.serviceError ? Ri`<div class="error">${this.serviceError}</div>` : ""}
-        ${this.lights.length ? Ri`<div class="device-grid">${this.lights.map((e) => Ri`<button class="device ${e.state === "on" ? "on" : ""}" @click=${() => this.toggle(e)}><span>${e.state === "on" ? "●" : "○"}</span><span class="device-name">${String(e.attributes.friendly_name ?? e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>` : Ri`<div class="notice">${this.hass ? "Brak encji light.* dla wybranego widoku." : "Oczekiwanie na dane Home Assistant."}</div>`}
+        ${this.lights.length ? Ri`<div class="device-grid">${this.lights.map((e) => Ri`<button class="device ${e.state === "on" ? "on" : ""}" @click=${() => this.toggle(e)}><span>${e.state === "on" ? "●" : "○"}</span><span class="device-name">${String(e.attributes.friendly_name ?? e.entity_id)}</span><span class="device-state">${e.state}</span></button>`)}</div>` : Ri`<div class="notice">${this.hass ? this.selectedRoom !== "Cały dom" ? "Brak przypisanych świateł dla tego pomieszczenia." : "Brak encji light.* dla wybranego widoku." : "Oczekiwanie na dane Home Assistant."}</div>`}
       </div>
       </div>
     </section>`;
@@ -34514,8 +34514,8 @@ function zb() {
   s.name = "Piętro";
   const t = tm();
   return [
-    { id: "pokoj-gora-lewy", name: "Pokój na piętrze", x: 0, z: 0, w: 4.18, d: 3.2, color: 12098675, kind: "wood" },
-    { id: "pokoj-gora-prawy", name: "Pokój na piętrze", x: 4.18, z: 0, w: 4.2, d: 3.95, color: 12098675, kind: "wood" },
+    { id: "pokoj-gora-lewy", name: "Pokój na piętrze 1", x: 0, z: 0, w: 4.18, d: 3.2, color: 12098675, kind: "wood" },
+    { id: "pokoj-gora-prawy", name: "Pokój na piętrze 2", x: 4.18, z: 0, w: 4.2, d: 3.95, color: 12098675, kind: "wood" },
     { id: "lazienka-gora", name: "Łazienka na piętrze", x: 0, z: 3.2, w: 1.76, d: 3.2, color: 10328715, kind: "tile" }
   ].forEach((n) => em(s, n, t)), Ki(s, 0, 8.38, 0, [[1, 2]], t.brick, t.trim), wn(s, 0, 3.2, 0, [], t.brick, t.trim), wn(s, 0, 3.95, 8.38, [], t.brick, t.trim), Ki(s, 0, 4.18, 3.2, [[0.8, 1.55]], t.plaster, t.trim), Ki(s, 4.18, 8.38, 3.95, [[5, 5.8]], t.plaster, t.trim), wn(s, 0, 3.95, 4.18, [[1.2, 2]], t.plaster, t.trim), wn(s, 3.2, 6.4, 1.76, [[4.1, 4.8]], t.plaster, t.trim), s;
 }
