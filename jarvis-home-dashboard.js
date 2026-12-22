@@ -595,23 +595,28 @@ class cs extends wr {
     .device-state{font-size:10px;text-transform:uppercase;opacity:.7}
     .notice{padding:12px;color:var(--secondary-text-color);font-size:12px}
     .error{padding:8px 12px;color:var(--error-color);font-size:12px}
-    .wrap.phone-portrait .stage{height:clamp(280px,112vw,460px);min-height:280px}
-    .wrap.phone-portrait .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
-    .wrap.phone-portrait .room-list{padding:8px}
-    .wrap.phone-portrait .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .wrap.phone-portrait .device{padding:8px;gap:6px}
-    .wrap.phone-landscape .content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);align-items:stretch}
-    .wrap.phone-landscape .stage{height:clamp(240px,48vw,430px);min-height:240px;max-height:430px}
-    .wrap.phone-landscape .room-list{grid-column:1/-1;grid-row:2}
-    .wrap.phone-landscape .devices{grid-column:2;grid-row:1;overflow:auto;max-height:calc(100dvh - 150px)}
-    .wrap.phone-landscape .device-grid{grid-template-columns:1fr}
-    .wrap.phone-landscape .help{font-size:10px;max-width:85%}
-    .wrap.large-screen .stage{height:clamp(420px,42vw,680px);min-height:360px}
-    .wrap.large-screen .content{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:stretch}
-    .wrap.large-screen .room-list{grid-column:1/-1;grid-row:2}
-    .wrap.large-screen .devices{grid-column:2;grid-row:1;overflow:auto;max-height:min(68vh,680px)}
-    .wrap.large-screen .device-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-    @media(max-width:420px){.wrap.phone-portrait .stage{height:clamp(260px,105vw,390px);min-height:260px}.wrap.phone-portrait .device-grid{grid-template-columns:1fr}}
+    .wrap{container-type:inline-size;container-name:dashboard}
+    @container dashboard (max-width: 599px){
+      .toolbar{padding:9px;gap:7px;flex-wrap:wrap}
+      .stage{height:auto;aspect-ratio:1.12;min-height:260px;max-height:460px}
+      .room-list{padding:8px}
+      .device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .device{padding:8px;gap:6px}
+      .help{font-size:10px;max-width:88%}
+    }
+    @container dashboard (min-width: 600px){
+      .content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);align-items:stretch}
+      .stage{height:auto;aspect-ratio:1.5;min-height:360px;max-height:720px}
+      .room-list{grid-column:1/-1;grid-row:2}
+      .devices{grid-column:2;grid-row:1;overflow:auto;max-height:min(72vh,720px)}
+      .device-grid{grid-template-columns:1fr}
+    }
+    @container dashboard (min-width: 1000px){
+      .content{grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr)}
+      .stage{aspect-ratio:1.65;min-height:480px}
+      .device-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+    }
+    @container dashboard (max-width: 380px){.device-grid{grid-template-columns:1fr}}
   `;
   setConfig(t) {
     this.config = t ?? {};
@@ -623,8 +628,8 @@ class cs extends wr {
     this.updateDisplayMode(), this.layoutObserver = new ResizeObserver(() => this.updateDisplayMode()), this.layoutObserver.observe(this), window.addEventListener("resize", this.displayQueryHandler, { passive: !0 }), window.addEventListener("orientationchange", this.displayQueryHandler, { passive: !0 }), this.initScene();
   }
   updateDisplayMode() {
-    const e = this.getBoundingClientRect().width || this.clientWidth || window.innerWidth || document.documentElement.clientWidth, n = window.innerWidth > window.innerHeight, i = e >= 900 ? "large-screen" : e >= 560 && n ? "phone-landscape" : "phone-portrait";
-    i !== this.displayMode && (this.displayMode = i);
+    const n = (this.getBoundingClientRect().width || this.clientWidth || window.innerWidth || document.documentElement.clientWidth) >= 600 ? "large-screen" : "phone-portrait";
+    n !== this.displayMode && (this.displayMode = n);
   }
   disconnectedCallback() {
     super.disconnectedCallback(), cancelAnimationFrame(this.animationFrame), this.resizeObserver?.disconnect(), this.layoutObserver?.disconnect(), window.removeEventListener("resize", this.displayQueryHandler), window.removeEventListener("orientationchange", this.displayQueryHandler), this.controls?.dispose(), this.renderer?.dispose();
@@ -703,9 +708,13 @@ class cs extends wr {
   get lights() {
     if (!this.hass) return [];
     const t = this.config.entities?.length ? new Set(this.config.entities) : null;
-    let e = Object.values(this.hass.states).filter((i) => i.entity_id.startsWith("light.") && (!t || t.has(i.entity_id)));
-    const n = this.config.room_entities?.[this.selectedRoom];
-    return n?.length && (e = e.filter((i) => n.includes(i.entity_id))), e;
+    let e = Object.values(this.hass.states).filter((n) => n.entity_id.startsWith("light.") && (!t || t.has(n.entity_id)));
+    if (this.selectedRoom !== "Cały dom") {
+      const n = this.config.room_entities?.[this.selectedRoom];
+      if (!n?.length) return [];
+      e = e.filter((i) => n.includes(i.entity_id));
+    }
+    return e;
   }
   async toggle(t) {
     if (this.hass) {
