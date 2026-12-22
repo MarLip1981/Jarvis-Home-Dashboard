@@ -278,8 +278,8 @@ function buildGroundFloor():THREE.Group {
 function buildUpperFloor():THREE.Group {
   const g=new THREE.Group();g.name='Piętro';const m=makeMaterials();
   const rooms:RoomSpec[]=[
-    {id:'pokoj-gora-lewy',name:'Pokój na piętrze',x:0,z:0,w:4.18,d:3.2,color:0xb89c73,kind:'wood'},
-    {id:'pokoj-gora-prawy',name:'Pokój na piętrze',x:4.18,z:0,w:4.2,d:3.95,color:0xb89c73,kind:'wood'},
+    {id:'pokoj-gora-lewy',name:'Pokój na piętrze 1',x:0,z:0,w:4.18,d:3.2,color:0xb89c73,kind:'wood'},
+    {id:'pokoj-gora-prawy',name:'Pokój na piętrze 2',x:4.18,z:0,w:4.2,d:3.95,color:0xb89c73,kind:'wood'},
     {id:'lazienka-gora',name:'Łazienka na piętrze',x:0,z:3.2,w:1.76,d:3.2,color:0x9d9a8b,kind:'tile'}
   ];
   rooms.forEach(r=>makeFloor(g,r,m));
