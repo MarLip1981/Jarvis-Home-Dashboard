@@ -187,18 +187,19 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   const plinth=new THREE.MeshStandardMaterial({color:0x59483f,roughness:.96});
   const gateFrame=new THREE.MeshStandardMaterial({color:0x326b62,metalness:.55,roughness:.5});
   const gateBars=new THREE.MeshStandardMaterial({color:0x63302c,metalness:.42,roughness:.58});
+  const fenceBarInstances:Array<{x:number;z:number;rotation:number}>=[];
   const fenceAlongX=(x1:number,x2:number,z:number)=>{
     const length=x2-x1;
     box(g,x1,.22,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
     box(g,x1,1.30,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
-    for(let x=x1+.12;x<x2-.05;x+=.16)box(g,x,.29,z-.025,.035,1.01,.05,gateBars,'Pręt ogrodzenia');
+    for(let x=x1+.12;x<x2-.05;x+=.16)fenceBarInstances.push({x:x+.0175,z,rotation:0});
     for(let x=x1;x<=x2+.01;x+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
   };
   const fenceAlongZ=(x:number,z1:number,z2:number)=>{
     const length=z2-z1;
     box(g,x-.04,.22,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
     box(g,x-.04,1.30,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
-    for(let z=z1+.12;z<z2-.05;z+=.16)box(g,x-.025,.29,z,.05,1.01,.035,gateBars,'Pręt ogrodzenia');
+    for(let z=z1+.12;z<z2-.05;z+=.16)fenceBarInstances.push({x,z:z+.0175,rotation:Math.PI/2});
     for(let z=z1;z<=z2+.01;z+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
   };
 
@@ -268,6 +269,19 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   fenceAlongZ(-3,-2.5,15.0);
   fenceAlongZ(15.5,-2.5,7.0);
   fenceAlongZ(15.5,12.1,15.0);
+  // Setki pionowych prętów renderujemy instancjami, aby zachować płynność na telefonach.
+  const fenceBarGeometry=new THREE.BoxGeometry(.035,1.01,.05);
+  const fenceBarMesh=new THREE.InstancedMesh(fenceBarGeometry,gateBars,fenceBarInstances.length);
+  const fenceBarTransform=new THREE.Object3D();
+  for(let i=0;i<fenceBarInstances.length;i++){
+    const bar=fenceBarInstances[i];
+    fenceBarTransform.position.set(bar.x,.795,bar.z);
+    fenceBarTransform.rotation.set(0,bar.rotation,0);
+    fenceBarTransform.updateMatrix();
+    fenceBarMesh.setMatrixAt(i,fenceBarTransform.matrix);
+  }
+  fenceBarMesh.instanceMatrix.needsUpdate=true;
+  fenceBarMesh.castShadow=true;fenceBarMesh.receiveShadow=true;fenceBarMesh.name='Pionowe pręty ogrodzenia';g.add(fenceBarMesh);
 
   // Brama przesuwna BFT: zielona rama, bordowe wypełnienie, przeciwwaga i napęd.
   box(g,15.46,.05,7.0,.08,.08,3.6,gateFrame,'Dolna rama bramy BFT');
