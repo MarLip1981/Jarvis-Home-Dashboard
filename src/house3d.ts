@@ -185,6 +185,15 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
   box(g,-2,-.18,2.0,1.55,.18,5.4,materials.grass,'Ogród');
   const driveMat=new THREE.MeshStandardMaterial({color:0x8a8982,roughness:1});
   box(g,5.65,-.16,5.6,2.0,.16,5.2,driveMat,'Podjazd');
+  // Schodki wejściowe po zewnętrznej stronie drzwi w ścianie holu.
+  const stepMat=new THREE.MeshStandardMaterial({color:0x858985,roughness:.94});
+  box(g,4.65,-.02,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
+  box(g,4.92,-.10,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
+  box(g,5.19,-.18,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
+  // Oprawa nad drzwiami: widoczna w modelu, ale bez przypisanego stanu HA.
+  box(g,4.72,2.12,8.34,.10,.24,.28,materials.dark,'Lampa nad wejściem');
+  const entryBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.55}));
+  entryBulb.position.set(4.79,2.18,8.48);g.add(entryBulb);
   // Brama przesuwna równoległa do prawej ściany holu.
   box(g,5.72,.05,7.85,.10,1.55,1.75,materials.metal,'Brama przesuwna');
   for(let i=0;i<12;i++)box(g,5.70,.08,7.9+i*.14,.12,1.48,.035,materials.dark);
