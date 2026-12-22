@@ -381,6 +381,12 @@ function buildGroundFloor():THREE.Group {
   box(g,4.0,.15,4.18,.48,1.8,.62,m.trim,'Lodówka');
   box(g,1.9,1.45,4.2,2.75,.42,.22,m.wood,'Szafki wiszące');
   box(g,2.6,1.88,4.25,1.25,.12,.12,m.metal,'Okap');
+  // Kocioł Vaillant ecoCOMPACT 90 — model fizyczny bez udawanego stanu pracy.
+  box(g,4.35,.15,6.55,.55,1.8,.55,m.trim,'Vaillant VSC 206/4-5 ecoCOMPACT 90');
+  box(g,4.48,1.72,6.52,.25,.12,.03,m.dark,'Panel kotła Vaillant');
+  box(g,4.53,1.75,6.515,.14,.045,.008,new THREE.MeshStandardMaterial({color:0x9fc8d0,emissive:0x24434a,emissiveIntensity:.18}),'Wyświetlacz kotła');
+  cylinder(g,4.48,1.95,6.94,.025,.45,m.metal);
+  cylinder(g,4.73,1.95,6.94,.025,.45,m.metal);
   // Sypialnia: łóżko 2x2 m, stoliki, komoda i ekran projektora.
   // Bedroom starts at z=4.0; keep the 2x2 m bed fully inside its floor bounds.
   bed(g,5.70,4.55,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
@@ -396,6 +402,7 @@ function buildGroundFloor():THREE.Group {
   box(g,.2,.2,5.75,.55,.75,.48,m.trim,'Umywalka');
   cylinder(g,1.35,.12,6.55,.25,.34,m.trim);
   box(g,.15,.1,6.85,1.25,.05,.42,m.glass,'Kabina prysznicowa');
+  box(g,.072,2.18,6.45,.012,.22,.28,m.trim,'Kratka wentylacyjna łazienki');
   // Spiżarnia: półki wzdłuż ścian.
   shelf(g,.15,.15,.48,1.85,2.1,m.wood);
   shelf(g,1.48,.15,.48,1.85,2.1,m.wood);
