@@ -194,34 +194,34 @@ function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
 function buildGroundFloor():THREE.Group {
   const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
   const rooms:RoomSpec[]=[
-    {id:'salon',name:'Salon',x:0,z:0,w:4.15,d:4.0,color:0x9a7656,kind:'wood'},
-    {id:'pokoj-mlodego',name:'Pokój młodego',x:4.15,z:0,w:4.25,d:4.0,color:0x76513d,kind:'wood'},
+    {id:'salon',name:'Salon',x:0,z:0,w:4.18,d:4.0,color:0x9a7656,kind:'wood'},
+    {id:'pokoj-mlodego',name:'Pokój młodego',x:4.18,z:0,w:4.20,d:4.0,color:0x76513d,kind:'wood'},
     {id:'lazienka',name:'Łazienka',x:0,z:4,w:1.76,d:3.45,color:0xb8a17d,kind:'tile'},
-    {id:'kuchnia',name:'Kuchnia',x:1.76,z:4,w:3.14,d:3.45,color:0x9a7656,kind:'wood'},
-    {id:'sypialnia',name:'Sypialnia',x:4.9,z:4,w:3.5,d:3.45,color:0x76513d,kind:'wood'},
-    {id:'spizarnia',name:'Spiżarnia',x:0,z:7.45,w:2.1,d:2.2,color:0xb8a17d,kind:'tile'},
-    {id:'hol',name:'Hol wejściowy',x:2.1,z:7.45,w:3.3,d:2.2,color:0x9a7656,kind:'wood'}
+    {id:'kuchnia',name:'Kuchnia',x:1.76,z:4,w:3.30,d:3.45,color:0x9a7656,kind:'wood'},
+    {id:'sypialnia',name:'Sypialnia',x:5.06,z:4,w:3.32,d:3.45,color:0x76513d,kind:'wood'},
+    {id:'spizarnia',name:'Spiżarnia',x:0,z:7.45,w:2.2,d:2.1,color:0xb8a17d,kind:'tile'},
+    {id:'hol',name:'Hol wejściowy',x:2.2,z:7.45,w:2.45,d:2.2,color:0x9a7656,kind:'wood'}
   ];
   rooms.forEach(r=>makeFloor(g,r,m));
   // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
-  wallX(g,0,8.4,0,[[1.0,2.0],[5.3,6.6]],m.brick,m.trim);
+  wallX(g,0,8.38,0,[[1.0,2.0],[5.3,6.6]],m.brick,m.trim);
   wallZ(g,0,9.65,0,[[5.0,6.0]],m.brick,m.trim);
-  wallZ(g,0,7.45,8.4,[[4.55,5.8]],m.brick,m.trim);
-  wallX(g,0,5.4,9.65,[[2.3,3.45]],m.brick,m.trim);
-  wallZ(g,7.45,9.65,5.4,[[8.0,8.95]],m.brick,m.trim);
-  wallX(g,0,5.4,7.45,[[2.45,3.2]],m.plaster,m.trim);
+  wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.brick,m.trim);
+  wallX(g,0,4.65,9.65,[[2.3,3.45]],m.brick,m.trim);
+  wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.brick,m.trim);
+  wallX(g,0,4.65,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
-  wallX(g,0,8.4,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
-  wallZ(g,0,4.0,4.15,[[2.45,3.25]],m.plaster,m.trim);
+  wallX(g,0,8.38,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
+  wallZ(g,0,4.0,4.18,[[2.45,3.25]],m.plaster,m.trim);
   wallZ(g,4.0,7.45,1.76,[[5.0,5.8]],m.plaster,m.trim);
-  wallZ(g,4.0,7.45,4.9,[[5.1,5.9]],m.plaster,m.trim);
-  wallZ(g,7.45,9.65,2.1,[[8.0,8.8]],m.plaster,m.trim);
+  wallZ(g,4.0,7.45,5.06,[[5.1,5.9]],m.plaster,m.trim);
+  wallZ(g,7.45,9.65,2.2,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
-  doorInWallZ(g,5.4,8.0,.95,m);
-  doorInWallZ(g,4.15,2.45,.8,m);
+  doorInWallZ(g,4.65,8.0,.95,m);
+  doorInWallZ(g,4.18,2.45,.8,m);
   doorInWallZ(g,1.76,5.0,.8,m);
-  doorInWallZ(g,4.9,5.1,.8,m);
-  doorInWallZ(g,2.1,8.0,.8,m);
+  doorInWallZ(g,5.06,5.1,.8,m);
+  doorInWallZ(g,2.2,8.0,.8,m);
   doorZ(g,1.05,4.0,.85,m);
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
@@ -249,7 +249,7 @@ function buildGroundFloor():THREE.Group {
   box(g,2.6,1.88,4.25,1.25,.12,.12,m.metal,'Okap');
   // Sypialnia: łóżko 2x2 m, stoliki, komoda i ekran projektora.
   // Bedroom starts at z=4.0; keep the 2x2 m bed fully inside its floor bounds.
-  bed(g,5.55,4.55,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
+  bed(g,5.70,4.55,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
   box(g,7.75,.25,5.0,.48,.68,1.6,m.wood,'Komoda');
   box(g,5.05,1.2,4.1,2.8,.95,.04,m.trim,'Ekran projektora');
   box(g,5.1,.25,6.65,.42,.45,.42,m.wood,'Szafka nocna');
