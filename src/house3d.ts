@@ -126,21 +126,23 @@ function doorInWallZ(g:THREE.Group,x:number,z:number,width:number,materials:Retu
   for(const py of [.32,1.55]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),materials.metal);hinge.position.set(x-.10,py,z+.035);g.add(hinge);}
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),materials.metal);knob.position.set(x+.03,1.0,z+width-.18);g.add(knob);
 }
-function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0) {
+function windowX(g:THREE.Group,x:number,z:number,w:number,materials:ReturnType<typeof makeMaterials>,height=1.0,outsidePositive=false) {
   const y=.92, h=.95;
+  const masonry=pairedWallMaterials(materials.exterior,materials.plaster,outsidePositive?4:5);
   // Keep the masonry below the sill and above the lintel: a window is not a full-height gap.
-  box(g,x,0,z-WALL_T/2,w,y,WALL_T,materials.brick,'Mur pod oknem');
-  box(g,x,y+h,z-WALL_T/2,w,WALL_H-y-h,WALL_T,materials.brick,'Nadproże okna');
+  box(g,x,0,z-WALL_T/2,w,y,WALL_T,masonry,'Mur pod oknem');
+  box(g,x,y+h,z-WALL_T/2,w,WALL_H-y-h,WALL_T,masonry,'Nadproże okna');
   box(g,x,y,z-.045,w,.07,.10,materials.trim);box(g,x,y+h-.07,z-.045,w,.07,.10,materials.trim);
   box(g,x,y,z-.045,.07,h,.10,materials.trim);box(g,x+w-.07,y,z-.045,.07,h,.10,materials.trim);
   box(g,x+.07,y+.07,z-.018,w-.14,h-.14,.035,materials.glass,'Okno');
   box(g,x+w/2-.025,y+.07,z-.055,.05,h-.14,.06,materials.trim);
 }
-function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<typeof makeMaterials>) {
+function windowZ(g:THREE.Group,x:number,z:number,d:number,materials:ReturnType<typeof makeMaterials>,outsidePositive=false) {
   const y=.92,w=.10,h=.95;
+  const masonry=pairedWallMaterials(materials.exterior,materials.plaster,outsidePositive?0:1);
   // Masonry sill and lintel preserve the actual window opening proportions.
-  box(g,x-WALL_T/2,0,z,WALL_T,y,d,materials.brick,'Mur pod oknem');
-  box(g,x-WALL_T/2,y+h,z,WALL_T,WALL_H-y-h,d,materials.brick,'Nadproże okna');
+  box(g,x-WALL_T/2,0,z,WALL_T,y,d,masonry,'Mur pod oknem');
+  box(g,x-WALL_T/2,y+h,z,WALL_T,WALL_H-y-h,d,masonry,'Nadproże okna');
   box(g,x-.045,y,z,w,.07,d,materials.trim);box(g,x-.045,y+h-.07,z,w,.07,d,materials.trim);
   box(g,x-.045,y,z,.10,h,.07,materials.trim);box(g,x-.045,y,z+d-.07,.10,h,.07,materials.trim);
   box(g,x-.018,y+.07,z+.07,.035,h-.14,d-.14,materials.glass,'Okno');
