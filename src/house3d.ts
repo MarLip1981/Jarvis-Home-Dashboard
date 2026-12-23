@@ -323,7 +323,7 @@ function buildGroundFloor():THREE.Group {
   rooms.forEach(r=>makeFloor(g,r,m));
   // Zewnętrzny obrys domu w kształcie zgodnym z rzutem Planner 5D.
   wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.exterior,m.trim,m.plaster);
-  wallZ(g,0,9.65,0,[[5.0,6.0]],m.exterior,m.trim,m.plaster);
+  wallZ(g,0,9.65,0,[[5.0,6.0],[8.0,8.9]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.65,9.65,[],m.exterior,m.trim,m.plaster,true);
   // Zamknięcie południowej ściany głównej bryły — poprzednio brakowało całego odcinka przy sypialni.
@@ -346,7 +346,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
-  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowX(g,6.55,7.45,1.0,m);windowZ(g,0,5.0,1.0,m);
+  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowX(g,6.55,7.45,1.0,m);windowZ(g,0,5.0,1.0,m);windowZ(g,0,8.0,.9,m);
   windowZ(g,8.38,4.55,1.25,m,true);
   // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
   const green=m.greenWall;
