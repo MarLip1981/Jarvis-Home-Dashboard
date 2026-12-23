@@ -325,8 +325,8 @@ function buildGroundFloor():THREE.Group {
   wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,9.65,0,[[5.0,6.0]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.exterior,m.trim,m.plaster,true);
-  wallX(g,0,4.65,9.65,[[2.3,3.45]],m.exterior,m.trim,m.plaster,true);
-  wallZ(g,7.45,9.65,4.65,[],m.exterior,m.trim,m.plaster,true);
+  wallX(g,0,4.65,9.65,[],m.exterior,m.trim,m.plaster,true);
+  wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.exterior,m.trim,m.plaster,true);
   wallX(g,0,4.65,7.45,[[2.45,3.2]],m.plaster,m.trim);
   // Ściany działowe i przejścia.
   wallX(g,0,8.38,4.0,[[1.05,1.9],[4.35,5.15]],m.plaster,m.trim);
@@ -335,7 +335,7 @@ function buildGroundFloor():THREE.Group {
   wallZ(g,4.0,7.45,5.06,[[5.1,5.9]],m.plaster,m.trim);
   wallZ(g,7.45,9.65,2.2,[[8.0,8.8]],m.plaster,m.trim);
   // Drzwi: wejściowe w prawej ścianie holu, pozostałe wewnętrzne.
-  doorX(g,2.3,9.65,1.15,m);
+  doorInWallZ(g,4.65,8.0,.95,m);
   doorInWallZ(g,4.18,2.45,.8,m);
   doorInWallZ(g,1.76,5.0,.8,m);
   doorInWallZ(g,5.06,5.1,.8,m);
