@@ -193,122 +193,6 @@ function addLighting(g:THREE.Group,x:number,z:number,materials:ReturnType<typeof
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.10,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
   bulb.position.set(x,.28,z);bulb.userData.deviceKey=deviceKey;bulb.name=deviceKey;g.add(bulb);
 }
-function addExterior(g:THREE.Group,materials:ReturnType<typeof makeMaterials>) {
-  const plinth=new THREE.MeshStandardMaterial({color:0x59483f,roughness:.96});
-  const gateFrame=new THREE.MeshStandardMaterial({color:0x326b62,metalness:.55,roughness:.5});
-  const gateBars=new THREE.MeshStandardMaterial({color:0x63302c,metalness:.42,roughness:.58});
-  const fenceBarInstances:Array<{x:number;z:number;rotation:number}>=[];
-  const fenceAlongX=(x1:number,x2:number,z:number)=>{
-    const length=x2-x1;
-    box(g,x1,.22,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
-    box(g,x1,1.30,z-.04,length,.07,.08,gateFrame,'Pozioma szyna ogrodzenia');
-    for(let x=x1+.12;x<x2-.05;x+=.16)fenceBarInstances.push({x:x+.0175,z,rotation:0});
-    for(let x=x1;x<=x2+.01;x+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
-  };
-  const fenceAlongZ=(x:number,z1:number,z2:number)=>{
-    const length=z2-z1;
-    box(g,x-.04,.22,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
-    box(g,x-.04,1.30,z1,.08,.07,length,gateFrame,'Pozioma szyna ogrodzenia');
-    for(let z=z1+.12;z<z2-.05;z+=.16)fenceBarInstances.push({x,z:z+.0175,rotation:Math.PI/2});
-    for(let z=z1;z<=z2+.01;z+=2.2)box(g,x-.06,.05,z-.06,.12,1.45,.12,gateFrame,'Słupek ogrodzenia');
-  };
-
-  // Cokół, rynny i elewacja są odtworzone z fotografii domu.
-  box(g,0,-.02,-.10,8.38,.42,.03,plinth,'Cokół elewacji');
-  box(g,-.10,-.02,0,.03,.42,9.65,plinth,'Cokół elewacji');
-  box(g,8.45,-.02,0,.03,.42,7.45,plinth,'Cokół elewacji');
-  box(g,0,-.02,9.72,4.65,.42,.03,plinth,'Cokół elewacji');
-  box(g,4.72,-.02,7.45,.03,.42,2.2,plinth,'Cokół elewacji');
-  cylinder(g,-.09,0,.2,.035,2.65,materials.windowFrame);
-  cylinder(g,8.47,0,.2,.035,2.65,materials.windowFrame);
-
-  // Działka: dom leży bliżej zachodniej granicy, ogród rozciąga się na wschód i południe.
-  box(g,-3,-.18,0,3,.18,9.65,materials.grass,'Zachodni pas ogrodu');
-  box(g,8.5,-.18,0,6.8,.18,7.45,materials.grass,'Ogród wschodni');
-  box(g,0,-.18,9.65,15.5,.18,5.35,materials.grass,'Ogród południowy');
-
-  // Taras po wschodniej stronie domu, z pergolą i zestawem wypoczynkowym.
-  box(g,9.0,-.14,.55,2.75,.16,2.25,materials.wood,'Taras');
-  for(let i=0;i<4;i++)box(g,9.0+i*.88,-.04,.58,.035,.03,2.18,materials.trim);
-  for(const [x,z] of [[9.15,.72],[11.5,.72],[9.15,2.55],[11.5,2.55]] as number[][])box(g,x,.02,z,.10,2.35,.10,materials.wood);
-  box(g,9.1,2.28,.68,2.6,.12,.10,materials.wood);box(g,9.1,2.28,2.45,2.6,.12,.10,materials.wood);
-  for(let i=0;i<9;i++)box(g,9.15+i*.30,2.36,.68,.045,.08,2.0,materials.wood);
-  box(g,9.8,.72,1.45,1.1,.08,.65,materials.dark,'Stół tarasowy');
-  for(const [x,z] of [[9.5,.95],[11.0,.95],[9.5,2.0],[11.0,2.0]] as number[][]){box(g,x,.08,z,.42,.38,.42,materials.wood);box(g,x,.45,z,.42,.06,.42,materials.wood);}
-
-  // Podjazd biegnie od drzwi wejściowych wzdłuż ściany holu do bramy od strony ulicy.
-  const driveMat=new THREE.MeshStandardMaterial({color:0x8a8982,roughness:1});
-  box(g,4.65,-.16,7.45,10.85,.16,3.15,driveMat,'Podjazd');
-
-  // Schodki, daszek i poręcz przy drzwiach wejściowych.
-  const stepMat=new THREE.MeshStandardMaterial({color:0x858985,roughness:.94});
-  box(g,4.65,-.02,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
-  box(g,4.92,-.10,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
-  box(g,5.19,-.18,7.88,.27,.16,1.12,stepMat,'Stopień wejściowy');
-  const canopy=new THREE.MeshStandardMaterial({color:0x762d2b,roughness:.82});
-  box(g,4.62,2.38,7.72,1.05,.10,1.5,canopy,'Daszek nad wejściem');
-  const railStart=new THREE.Vector3(4.78,.86,7.96),railEnd=new THREE.Vector3(5.42,.34,7.96);
-  const railDir=railEnd.clone().sub(railStart);
-  const handrail=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,railDir.length(),10),materials.metal);
-  handrail.position.copy(railStart).add(railEnd).multiplyScalar(.5);
-  handrail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),railDir.normalize());g.add(handrail);
-  cylinder(g,4.80,.14,7.96,.025,.72,materials.metal);cylinder(g,5.40,-.12,7.96,.025,.60,materials.metal);
-  box(g,4.72,2.12,8.34,.10,.24,.28,materials.dark,'Lampa nad wejściem');
-  const entryBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.55}));
-  entryBulb.position.set(4.79,2.18,8.48);g.add(entryBulb);
-
-  // Dwie lampy tylne i tarasowe współdzielą encję oświetlenia zewnętrznego.
-  const wallLamp=(z:number)=>{
-    box(g,8.44,2.0,z-.12,.10,.20,.24,materials.dark,'Lampa zewnętrzna');
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.10,16,12),new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc96a,emissiveIntensity:.3}));
-    bulb.position.set(8.57,2.10,z);bulb.userData.deviceKey='yard-main';bulb.name='yard-main';g.add(bulb);
-  };
-  wallLamp(1.55);wallLamp(5.95);
-  // Lampa analogowa na górnej ścianie pozostaje bez deviceKey i bez fałszywego stanu HA.
-  box(g,5.9,2.02,-.12,.10,.18,.22,materials.dark,'Lampa analogowa');
-  const analogBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.25}));
-  analogBulb.position.set(6.03,2.10,-.16);g.add(analogBulb);
-  // Boczna oprawa jest widoczna, ale nie otrzymuje niepotwierdzonego przypisania HA.
-  box(g,3.1,2.02,9.72,.10,.18,.22,materials.dark,'Lampa boczna');
-  const sideBulb=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xffe6b5,emissive:0xffc66a,emissiveIntensity:.25}));
-  sideBulb.position.set(3.23,2.10,9.86);g.add(sideBulb);
-
-  // Ogrodzenie całej posesji; wschodni odcinek pozostawia światło wjazdu dla bramy.
-  fenceAlongX(-3,15.5,-2.5);
-  fenceAlongX(-3,15.5,15.0);
-  fenceAlongZ(-3,-2.5,15.0);
-  fenceAlongZ(15.5,-2.5,7.0);
-  fenceAlongZ(15.5,12.1,15.0);
-  // Setki pionowych prętów renderujemy instancjami, aby zachować płynność na telefonach.
-  const fenceBarGeometry=new THREE.BoxGeometry(.035,1.01,.05);
-  const fenceBarMesh=new THREE.InstancedMesh(fenceBarGeometry,gateBars,fenceBarInstances.length);
-  const fenceBarTransform=new THREE.Object3D();
-  for(let i=0;i<fenceBarInstances.length;i++){
-    const bar=fenceBarInstances[i];
-    fenceBarTransform.position.set(bar.x,.795,bar.z);
-    fenceBarTransform.rotation.set(0,bar.rotation,0);
-    fenceBarTransform.updateMatrix();
-    fenceBarMesh.setMatrixAt(i,fenceBarTransform.matrix);
-  }
-  fenceBarMesh.instanceMatrix.needsUpdate=true;
-  fenceBarMesh.castShadow=true;fenceBarMesh.receiveShadow=true;fenceBarMesh.name='Pionowe pręty ogrodzenia';g.add(fenceBarMesh);
-
-  // Brama przesuwna BFT: zielona rama, bordowe wypełnienie, przeciwwaga i napęd.
-  box(g,15.46,.05,7.0,.08,.08,3.6,gateFrame,'Dolna rama bramy BFT');
-  box(g,15.46,1.52,7.0,.08,.08,3.6,gateFrame,'Górna rama bramy BFT');
-  box(g,15.46,.05,7.0,.08,1.55,.08,gateFrame,'Rama bramy BFT');
-  box(g,15.46,.05,10.52,.08,1.55,.08,gateFrame,'Rama bramy BFT');
-  for(let i=0;i<22;i++)box(g,15.48,.13,7.12+i*.16,.045,1.36,.035,gateBars,'Szczebel bramy BFT');
-  box(g,15.36,.05,6.87,.16,1.8,.14,gateFrame,'Słupek bramy');
-  box(g,15.36,.05,10.53,.16,1.8,.14,gateFrame,'Słupek bramy');
-  // Z perspektywy podwórka skrzydło otwiera się w prawo; przeciwwaga przesuwa się wzdłuż ogrodzenia.
-  const counterShape=new THREE.Shape();
-  counterShape.moveTo(0,0);counterShape.lineTo(1.5,0);counterShape.lineTo(0,1.45);counterShape.closePath();
-  const counterweight=new THREE.Mesh(new THREE.ExtrudeGeometry(counterShape,{depth:.14,bevelEnabled:false}),gateFrame);
-  counterweight.rotation.y=Math.PI/2;counterweight.position.set(15.46,.05,12.02);
-  counterweight.castShadow=true;counterweight.receiveShadow=true;counterweight.name='Trójkątna przeciwwaga bramy BFT';g.add(counterweight);
-  box(g,15.62,.04,10.62,.30,.28,.38,materials.dark,'Napęd bramy BFT Deimos');
-}
 function buildGroundFloor():THREE.Group {
   const g=new THREE.Group();g.name='Parter';const m=makeMaterials();
   const rooms:RoomSpec[]=[
@@ -325,7 +209,8 @@ function buildGroundFloor():THREE.Group {
   wallX(g,0,8.38,0,[[1.0,2.0],[5.38,7.12]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,9.65,0,[[5.0,6.0],[8.0,8.9]],m.exterior,m.trim,m.plaster);
   wallZ(g,0,7.45,8.38,[[4.55,5.8]],m.exterior,m.trim,m.plaster,true);
-  wallX(g,0,4.65,9.65,[],m.exterior,m.trim,m.plaster,true);
+  // Dolna ściana przybudówki ma okno widoczne na rzucie parteru Planner 5D.
+  wallX(g,0,4.65,9.65,[[2.45,3.25]],m.exterior,m.trim,m.plaster,true);
   // Zamknięcie południowej ściany głównej bryły — poprzednio brakowało całego odcinka przy sypialni.
   wallX(g,4.65,8.38,7.45,[[6.55,7.55]],m.exterior,m.trim,m.plaster,true);
   wallZ(g,7.45,9.65,4.65,[[8.0,8.95]],m.exterior,m.trim,m.plaster,true);
@@ -346,7 +231,7 @@ function buildGroundFloor():THREE.Group {
   doorZ(g,4.35,4.0,.8,m);
   doorZ(g,2.45,7.45,.75,m);
   // Okna z ramami i szybami.
-  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowX(g,6.55,7.45,1.0,m);windowZ(g,0,5.0,1.0,m);windowZ(g,0,8.0,.9,m);
+  windowX(g,1.05,0,1.0,m);windowX(g,5.45,0,1.6,m);windowX(g,6.55,7.45,1.0,m);windowX(g,2.45,9.65,.8,m);windowZ(g,0,5.0,1.0,m);windowZ(g,0,8.0,.9,m);
   windowZ(g,8.38,4.55,1.25,m,true);
   // Zielone ściany pokoju młodego. Panele są rozdzielone przy drzwiach i oknie.
   const green=m.greenWall;
@@ -363,67 +248,7 @@ function buildGroundFloor():THREE.Group {
   const ledGlow=new THREE.MeshStandardMaterial({color:0xe8f7df,emissive:0xc9f5a8,emissiveIntensity:.35});
   box(g,5.45,2.43,.09,1.6,.035,.035,ledCase,'Profil LED nad oknem');
   box(g,5.47,2.45,.11,1.56,.012,.012,ledGlow,'Taśma LED nad oknem');
-  // Salon: sofa, stolik, szafka RTV, telewizor i lampa.
-  sofa(g,.35,.55,2.55,.92,new THREE.MeshStandardMaterial({color:0x8c877a,roughness:.9}));
-  box(g,1.15,.42,1.85,1.1,.16,.62,m.wood,'Stolik kawowy');
-  box(g,3.25,.25,.55,.72,.48,2.0,m.wood,'Szafka RTV');
-  box(g,3.18,.78,.85,.10,.78,1.15,m.dark,'Telewizor');
-  box(g,3.12,.62,1.02,.08,.10,.82,m.dark,'Soundbar');
-  box(g,3.36,.32,1.98,.22,.18,.22,m.dark,'AtlasCube');
-  box(g,3.35,.51,2.015,.012,.09,.15,new THREE.MeshStandardMaterial({color:0x172b32,emissive:0x153b49,emissiveIntensity:.3}),'Ekran AtlasCube');
-  cylinder(g,.85,.0,3.2,.16,.04,m.dark);cylinder(g,.85,.04,3.2,.035,.68,m.metal);
-  // Pokój młodego: łóżko, trzy regały LEGO, dwa biurka i lampki.
-  bed(g,4.45,.35,1.35,2.05,new THREE.MeshStandardMaterial({color:0xe6e1d6}),new THREE.MeshStandardMaterial({color:0x557b79}));
-  shelf(g,7.75,.25,.48,2.9,2.15,m.wood);shelf(g,7.18,.25,.48,2.9,2.15,m.wood);shelf(g,6.61,.25,.48,2.9,2.15,m.wood);
-  desk(g,4.45,2.75,1.45,.65,m.wood);desk(g,6.05,2.75,1.55,.65,m.wood);
-  for(const x of [5.15,6.8]){
-    cylinder(g,x,.80,2.96,.07,.025,m.dark);
-    const lower=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.38,8),m.metal);
-    lower.position.set(x-.07,1.00,2.96);lower.rotation.z=-.38;g.add(lower);
-    const upper=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.28,8),m.metal);
-    upper.position.set(x+.07,1.19,2.96);upper.rotation.z=.52;g.add(upper);
-    const shade=new THREE.Mesh(new THREE.ConeGeometry(.11,.13,12),m.trim);
-    shade.position.set(x+.17,1.31,2.96);shade.rotation.z=Math.PI;g.add(shade);
-  }
-  // Kuchnia: zabudowa, blat, płyta gazowa, zlew, lodówka i okap.
-  box(g,1.9,.15,4.2,2.75,.82,.62,m.wood,'Szafki kuchenne');
-  box(g,1.9,.97,4.16,2.75,.08,.68,m.trim,'Blat kuchenny');
-  box(g,2.25,1.05,4.27,.62,.035,.45,m.dark,'Płyta gazowa');
-  for(const x of [2.4,2.72])for(const z of [4.38,4.62])cylinder(g,x,1.09,z,.065,.025,m.metal);
-  box(g,4.0,.15,4.18,.48,1.8,.62,m.trim,'Lodówka');
-  box(g,1.9,1.45,4.2,2.75,.42,.22,m.wood,'Szafki wiszące');
-  box(g,2.6,1.88,4.25,1.25,.12,.12,m.metal,'Okap');
-  // Kocioł Vaillant ecoCOMPACT 90 — model fizyczny bez udawanego stanu pracy.
-  box(g,4.35,.15,6.55,.55,1.8,.55,m.trim,'Vaillant VSC 206/4-5 ecoCOMPACT 90');
-  box(g,4.48,1.72,6.52,.25,.12,.03,m.dark,'Panel kotła Vaillant');
-  box(g,4.53,1.75,6.515,.14,.045,.008,new THREE.MeshStandardMaterial({color:0x9fc8d0,emissive:0x24434a,emissiveIntensity:.18}),'Wyświetlacz kotła');
-  cylinder(g,4.48,1.95,6.94,.025,.45,m.metal);
-  cylinder(g,4.73,1.95,6.94,.025,.45,m.metal);
-  // Sypialnia: łóżko 2x2 m, stoliki, komoda i ekran projektora.
-  // Bedroom starts at z=4.0; keep the 2x2 m bed fully inside its floor bounds.
-  bed(g,5.70,4.55,2.0,2.0,new THREE.MeshStandardMaterial({color:0xe9e5da}),new THREE.MeshStandardMaterial({color:0x8d978c}));
-  box(g,7.75,.25,5.0,.48,.68,1.6,m.wood,'Komoda');
-  box(g,5.05,1.2,4.1,2.8,.95,.04,m.trim,'Ekran projektora');
-  box(g,5.1,.25,6.65,.42,.45,.42,m.wood,'Szafka nocna');
-  addLighting(g,5.3,6.9,m,'bedroom-lamp');
-  addLighting(g,5.95,3.05,m,'boy-bedside');
-  addLighting(g,2.9,2.1,m,'living-room-lamp');
-  // Łazienka: wanna, umywalka, WC i prysznic.
-  box(g,.18,.12,4.25,1.35,.48,1.15,m.trim,'Wanna');
-  box(g,.35,.62,4.35,1.0,.08,.95,m.glass);
-  box(g,.2,.2,5.75,.55,.75,.48,m.trim,'Umywalka');
-  cylinder(g,1.35,.12,6.55,.25,.34,m.trim);
-  box(g,.15,.1,6.85,1.25,.05,.42,m.glass,'Kabina prysznicowa');
-  box(g,.072,2.18,6.45,.012,.22,.28,m.trim,'Kratka wentylacyjna łazienki');
-  // Spiżarnia: półki wzdłuż ścian.
-  shelf(g,.15,.15,.48,1.85,2.1,m.wood);
-  shelf(g,1.48,.15,.48,1.85,2.1,m.wood);
-  // Hol: szafka na buty i wieszak.
-  box(g,2.35,.12,7.75,1.2,.55,.38,m.wood,'Szafka na buty');
-  for(let i=0;i<4;i++)cylinder(g,3.85+i*.22,.95,7.72,.035,.32,m.metal);
-  // Schody w salonie — zgodnie z obecnym, a nie przyszłym układem.
-  for(let i=0;i<8;i++)box(g,.15+i*.24,.12+i*.22,3.25,.24,.18, .9,m.wood,'Stopień schodów');
-  // Brak elementów działki do czasu poprawnego ustawienia frontu i tyłu domu.
+  // Wyposażenie i urządzenia dodamy dopiero po zatwierdzeniu geometrii budynku i działki.
   return g;
 }
 function buildUpperFloor():THREE.Group {
