@@ -704,7 +704,7 @@ class rs extends Sr {
     !this.scene || !this.buildHouseModel || !this.three || (this.houseGroup && (this.scene.remove(this.houseGroup), this.houseGroup.traverse((t) => {
       const e = this.three.Mesh;
       t instanceof e && (t.geometry.dispose(), (Array.isArray(t.material) ? t.material : [t.material]).forEach((i) => i.dispose()));
-    })), this.houseGroup = this.buildHouseModel(this.selectedFloor), this.scene.add(this.houseGroup), this.selectedRoom = "Cały dom", this.highlightSelectedRoom(), this.controls && this.camera && (this.controls.target.set(4, 0, 4.5), this.camera.position.set(13, 14, 17), this.controls.update()));
+    })), this.houseGroup = this.buildHouseModel(this.selectedFloor), this.scene.add(this.houseGroup), this.selectedRoom = "Cały dom", this.highlightSelectedRoom(), this.controls && this.camera && (this.selectedFloor === "parter" ? (this.controls.target.set(5, 0, 6.3), this.camera.position.set(19, 18, 22)) : (this.controls.target.set(5, 0, 3.2), this.camera.position.set(17, 15, 19)), this.controls.update()));
   }
   changeFloor(t) {
     this.selectedFloor !== t && (this.selectedFloor = t, this.loadPlan());
