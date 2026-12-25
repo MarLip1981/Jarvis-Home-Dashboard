@@ -252,8 +252,14 @@ export class JarvisHomeDashboard extends LitElement {
     this.selectedRoom='Cały dom';
     this.highlightSelectedRoom();
     if(this.controls && this.camera){
-      this.controls.target.set(4,0,4.5);
-      this.camera.position.set(13,14,17);
+      if(this.selectedFloor==='parter'){
+        // Parter: główna bryła 10 x 10 m, przybudówka wejściowa wysunięta poza jej obrys.
+        this.controls.target.set(5,0,6.3);
+        this.camera.position.set(19,18,22);
+      } else {
+        this.controls.target.set(5,0,3.2);
+        this.camera.position.set(17,15,19);
+      }
       this.controls.update();
     }
   }
