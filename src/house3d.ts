@@ -248,7 +248,14 @@ function buildGroundFloor():THREE.Group {
   const ledGlow=new THREE.MeshStandardMaterial({color:0xe8f7df,emissive:0xc9f5a8,emissiveIntensity:.35});
   box(g,5.45,2.43,.09,1.6,.035,.035,ledCase,'Profil LED nad oknem');
   box(g,5.47,2.45,.11,1.56,.012,.012,ledGlow,'Taśma LED nad oknem');
-  // Wyposażenie i urządzenia dodamy dopiero po zatwierdzeniu geometrii budynku i działki.
+  // Współrzędne rzutu bazowego opisują wnętrze do x=8.38 m i głównej ściany do z=7.45 m.
+  // Planner 5D i potwierdzenie użytkownika określają zewnętrzną bryłę główną jako dokładnie 10 x 10 m;
+  // dlatego skalujemy cały rzut (wraz z otworami i przybudówką), a nie tylko same ściany.
+  const mainWidthScale = 10 / 8.38;
+  const mainDepthScale = 10 / 7.45;
+  g.scale.set(mainWidthScale, 1, mainDepthScale);
+  g.userData.mainFootprint = { width: 10, depth: 10, annex: true };
+  // Wyposażenie dodamy dopiero po zatwierdzeniu geometrii budynku i działki.
   return g;
 }
 function buildUpperFloor():THREE.Group {
